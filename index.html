@@ -129,9 +129,9 @@
             width: 200%;
             height: 200%;
             background: 
-                radial-gradient(circle at 50% 50%, rgba(255, 20, 147, 0.12), transparent 40%),
-                radial-gradient(circle at 80% 20%, rgba(123, 44, 191, 0.12), transparent 40%),
-                radial-gradient(circle at 20% 80%, rgba(255, 69, 0, 0.08), transparent 50%);
+                radial-gradient(circle at 50% 50%, rgba(255, 20, 147, 0.19), transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(123, 44, 191, 0.18), transparent 50%),
+                radial-gradient(circle at 20% 80%, rgba(255, 69, 0, 0.12), transparent 55%);
             animation: rotateAurora 40s linear infinite;
             z-index: -1;
             pointer-events: none;
@@ -313,6 +313,32 @@
             text-align: center; 
         }
         .dark-mode .toast { background: rgba(10, 5, 8, 0.85); color: #fff; border: 1px solid rgba(255,255,255,0.1); }
+        .toast-undo { pointer-events: auto; display: flex; align-items: center; gap: 14px; justify-content: space-between; }
+        .toast-undo button { flex-shrink: 0; padding: 6px 14px; border-radius: 10px; background: #f43f5e; color: #fff; font-weight: 900; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; border: 0; cursor: pointer; }
+        body.global-blur .trash-thumb img { filter: blur(18px) brightness(0.55) contrast(1.2); transform: scale(1.2); }
+        .qa-hidden { display: none !important; }
+        /* ===== STATUS / QUEUE ===== */
+        .st-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 7px; font-size: 8px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; border: 1px solid; white-space: nowrap; }
+        .st-wishlist { color: #67e8f9; background: rgba(34,211,238,0.12); border-color: rgba(34,211,238,0.38); }
+        .st-progress { color: #fcd34d; background: rgba(245,158,11,0.14); border-color: rgba(245,158,11,0.42); }
+        .st-done { color: #86efac; background: rgba(34,197,94,0.14); border-color: rgba(34,197,94,0.42); }
+        .st-seg-btn { flex: 1; padding: 8px 4px; border-radius: 9px; font-size: 9px; font-weight: 900; letter-spacing: .05em; text-transform: uppercase; color: #fff; opacity: .6; white-space: nowrap; transition: all .15s; }
+        .st-seg-btn.on { opacity: 1; background: linear-gradient(90deg, #e11d48, #ec4899); }
+        .st-seg-btn.on[data-status="wishlist"] { background: #0891b2; }
+        .st-seg-btn.on[data-status="progress"] { background: #d97706; }
+        .st-seg-btn.on[data-status="done"] { background: #16a34a; }
+        .st-filter-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px; border-radius: 99px; font-size: 10px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: #fff; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); cursor: pointer; transition: transform .1s; }
+        .st-filter-btn:active { transform: scale(.96); }
+        .st-filter-btn span { opacity: .7; }
+        .st-filter-btn.on { background: #e11d48; border-color: #fb7185; }
+        .st-view-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+        .st-view-btn { padding: 6px 12px; border-radius: 99px; font-size: 10px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: #fff; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.22); cursor: pointer; backdrop-filter: blur(6px); }
+        .st-view-btn.on { background: #e11d48; border-color: #fb7185; }
+        .st-view-btn.on[data-status="wishlist"] { background: #0891b2; border-color: #22d3ee; }
+        .st-view-btn.on[data-status="progress"] { background: #d97706; border-color: #fbbf24; }
+        .st-view-btn.on[data-status="done"] { background: #16a34a; border-color: #4ade80; }
+        .nd-full { display: none; } .nd-count { display: inline; }
+        @media (min-width: 640px) { .nd-full { display: inline; } .nd-count { display: none; } }
         
         .fav-btn { position: absolute; top: 12px; right: 12px; z-index: 40; width: 36px; height: 36px; border-radius: 50%; background: rgba(0,0,0,0.4); backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; color: white; cursor: pointer; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); border: 1px solid rgba(255,255,255,0.15); box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
         .fav-btn:hover { background: rgba(255,255,255,0.1); transform: scale(1.1); }
@@ -518,8 +544,12 @@
         /* Cinematic Section Transitions — only runs on devices that clear the
            low-power bar (see LOW-POWER MODE block below for the display:none). */
         #cinematic-intro-container {
-            position: sticky;
-            top: 0;
+            /* Was position: sticky (hero stayed pinned behind the content). Now it
+               sits in normal flow and scrolls away with the page; the JS scroll
+               handler nudges it down by 15% of the scroll distance so it leaves
+               at 85% of scroll speed (parallax). */
+            position: relative;
+            will-change: transform;
             z-index: 0;
             width: 100%;
             height: 65vh;
@@ -539,14 +569,14 @@
                the pink/purple background never showed through no matter how the
                glow itself was tuned. Making it translucent lets it bleed through
                while keeping the content readable. */
-            background: rgba(5, 2, 4, 0.82);
+            background: rgba(5, 2, 4, 0.74); /* was 0.82 — lowered so the aurora glow is clearly visible through the content area */
             border-top-left-radius: 40px;
             border-top-right-radius: 40px;
             box-shadow: 0 -20px 50px rgba(0,0,0,0.7);
             border-top: 1px solid rgba(255,255,255,0.1);
             min-height: 100vh;
         }
-        .dark-mode .data-container-wrapper { background: rgba(3, 1, 2, 0.85); }
+        .dark-mode .data-container-wrapper { background: rgba(3, 1, 2, 0.76); }
         
         .legendary-text {
             background: linear-gradient(90deg, #FFD700, #FFA500, #FFD700);
@@ -663,6 +693,61 @@
         #link-pop .lp-label { font-weight: 700; font-size: 0.82rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         #link-pop .lp-dom { font-size: 0.68rem; opacity: 0.55; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         #link-pop .lp-go { opacity: 0.45; font-size: 10px; }
+
+        /* ===== LINK TOOLS: add-modal rows, popover extras, stats breakdown ===== */
+        .link-row { padding: 10px; border-radius: 16px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); }
+        #links-container .link-row:first-child:not(:last-child) .lnk-ico { box-shadow: 0 0 0 1.5px #fbbf24; }
+        .lnk-ico { width: 30px; height: 30px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.08); color: #67e8f9; font-size: 12px; flex-shrink: 0; }
+        .lnk-ico img { width: 18px; height: 18px; border-radius: 4px; object-fit: contain; }
+        .lnk-ico-sm { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; color: #67e8f9; }
+        .lnk-ico-sm img { width: 16px; height: 16px; border-radius: 4px; object-fit: contain; }
+        .lnk-mini { width: 26px; height: 30px; border-radius: 9px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); color: #fff; opacity: 0.8; font-size: 10px; flex-shrink: 0; cursor: pointer; transition: opacity .12s, background .12s; }
+        .lnk-mini:hover { opacity: 1; background: rgba(255,255,255,0.14); }
+        .lnk-mini:disabled { opacity: 0.2; cursor: default; }
+        .lnk-del { color: #f87171; background: rgba(239,68,68,0.15); border-color: rgba(239,68,68,0.3); }
+        .lnk-del:hover { background: #ef4444; color: #fff; }
+        .link-warn { font-size: 10px; font-weight: 800; color: #fbbf24; margin-top: 6px; padding-left: 4px; }
+        #link-pop .lp-meta { display: flex; align-items: center; gap: 10px; }
+        #link-pop .lp-copyall { background: rgba(var(--emp-rgb), 0.2); color: #fff; border: 0; border-radius: 8px; padding: 4px 9px; font-size: 9px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+        #link-pop .lp-item { display: flex; align-items: center; gap: 2px; }
+        #link-pop .lp-item a.lp-row { flex: 1; min-width: 0; }
+        #link-pop .lp-copy { flex-shrink: 0; width: 36px; height: 36px; border-radius: 10px; color: #fff; opacity: 0.55; background: transparent; border: 0; font-size: 11px; cursor: pointer; }
+        #link-pop .lp-copy:hover, #link-pop .lp-copy:focus-visible { opacity: 1; background: rgba(var(--emp-rgb), 0.18); outline: none; }
+        #link-pop .lp-ico img { width: 18px; height: 18px; border-radius: 4px; object-fit: contain; }
+        #link-pop .lp-group { display: flex; align-items: center; gap: 6px; padding: 10px 10px 2px; font-family: 'Outfit', sans-serif; font-size: 9px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; opacity: .6; }
+        #link-pop .lp-group img { width: 12px; height: 12px; border-radius: 3px; }
+        #link-pop .lp-star { color: #fbbf24; font-size: 9px; margin-left: 6px; }
+        .lb-emp { border-radius: 18px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); padding: 12px 14px; margin-bottom: 10px; }
+        .lb-emp.lb-zero { opacity: .5; }
+        .lb-head { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; color: #fff; background: none; border: 0; cursor: pointer; }
+        .lb-ic { color: rgb(var(--emp-rgb, 255,20,147)); font-size: 12px; }
+        .lb-name { font-weight: 900; font-size: .85rem; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .lb-nums { font-size: .66rem; opacity: .8; white-space: nowrap; }
+        .lb-nums b { font-size: .95rem; }
+        .lb-chev { font-size: 10px; opacity: .5; transition: transform .2s; }
+        .lb-emp.open .lb-chev { transform: rotate(180deg); }
+        .lb-bar { height: 5px; border-radius: 99px; background: rgba(255,255,255,0.08); margin: 10px 0 8px; overflow: hidden; }
+        .lb-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, rgb(var(--emp-rgb, 255,20,147)), rgb(var(--emp-rgb2, 123,44,191))); }
+        .lb-top { font-size: .72rem; opacity: .9; }
+        .lb-more { display: none; margin-top: 10px; }
+        .lb-emp.open .lb-more { display: block; }
+        .lb-model { display: flex; justify-content: space-between; gap: 8px; width: 100%; padding: 9px 11px; border-radius: 10px; background: rgba(255,255,255,0.05); color: #fff; font-size: .74rem; margin-top: 6px; text-align: left; border: 0; cursor: pointer; }
+        .lb-model:hover { background: rgba(255,255,255,0.1); }
+        .lb-chip { display: inline-flex; gap: 6px; align-items: center; padding: 4px 10px; border-radius: 99px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1); font-size: .66rem; margin: 6px 6px 0 0; }
+        .lb-chip img, .lb-plat img { width: 14px; height: 14px; border-radius: 3px; }
+        .lb-plat { display: flex; align-items: center; gap: 10px; padding: 7px 4px; font-size: .78rem; }
+        .lb-plat .lb-pbar { flex: 1; height: 5px; border-radius: 99px; background: rgba(255,255,255,0.08); overflow: hidden; }
+        .lb-plat .lb-pbar i { display: block; height: 100%; background: linear-gradient(90deg, #e879f9, #22d3ee); border-radius: 99px; }
+        /* ===== LINK INBOX ===== */
+        .inbox-row { border-radius: 16px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); padding: 10px; }
+        .inbox-url { font-weight: 800; font-size: .8rem; color: #fff; text-decoration: none; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .inbox-sub { font-size: .66rem; opacity: .55; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .inbox-btn { flex: 1; padding: 9px 10px; border-radius: 10px; font-size: 10px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); color: #fff; cursor: pointer; transition: transform .1s; }
+        .inbox-btn:active { transform: scale(.96); }
+        .inbox-btn.primary { background: linear-gradient(90deg, #e11d48, #ec4899); border-color: rgba(251,113,133,0.5); }
+        .inbox-badge-desk { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 6px; border-radius: 99px; background: #ef4444; color: #fff; font-size: 10px; font-weight: 900; }
+        .inbox-badge-desk.hidden, .inbox-badge-mob.hidden { display: none; }
+        .inbox-badge-mob { position: absolute; top: -2px; right: -2px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 99px; background: #ef4444; color: #fff; font-size: 10px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
         @media (max-width: 640px) {
             #link-pop-bg.open { background: rgba(0,0,0,0.5); }
             #link-pop { left: 0 !important; right: 0 !important; top: auto !important; bottom: 0 !important; width: auto; max-height: 62vh; border-radius: 24px 24px 0 0; padding: 12px 12px calc(16px + env(safe-area-inset-bottom)); transform: translateY(100%); transition: transform 0.25s cubic-bezier(.16,1,.3,1), opacity 0.2s; }
@@ -862,9 +947,9 @@
             opacity: 1;
             transform: none;
             background:
-                radial-gradient(circle at 50% 50%, rgba(255, 20, 147, 0.12), transparent 40%),
-                radial-gradient(circle at 80% 20%, rgba(123, 44, 191, 0.12), transparent 40%),
-                radial-gradient(circle at 20% 80%, rgba(255, 69, 0, 0.08), transparent 50%);
+                radial-gradient(circle at 50% 50%, rgba(255, 20, 147, 0.19), transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(123, 44, 191, 0.18), transparent 50%),
+                radial-gradient(circle at 20% 80%, rgba(255, 69, 0, 0.12), transparent 55%);
         }
         .low-power .glass-card, .low-power .grid-card {
             transition: none !important;
@@ -1100,6 +1185,26 @@
 
     <div id="full-viewer" class="fixed inset-0 z-[2000] bg-black/80 hidden flex-col items-center justify-center backdrop-blur-2xl transition-all duration-300 opacity-0"></div>
 
+    <div id="link-inbox-modal" class="fixed inset-0 z-[1150] hidden items-center justify-center bg-black/60 backdrop-blur-xl p-4 transition-opacity" style="display:none" onclick="if(event.target===this) closeLinkInbox()">
+        <div class="glass-card w-full max-w-md p-5 sm:p-7 relative flex flex-col max-h-[88vh]" onclick="event.stopPropagation()">
+            <button onclick="closeLinkInbox();" class="absolute z-10 top-4 right-4 w-8 h-8 flex items-center justify-center rounded-full bg-white/10 hover:bg-red-500 hover:text-white transition-all border border-white/10 active:scale-90"><i class="fas fa-times"></i></button>
+            <h3 class="text-xl font-black mb-1 tracking-tight flex items-center gap-2 text-white"><i class="fas fa-inbox text-cyan-400"></i> Link Inbox</h3>
+            <p class="text-[10px] uppercase font-black opacity-60 tracking-widest text-white mb-4">Save links now, make models later</p>
+            <div id="inbox-main" style="display:flex;flex-direction:column;min-height:0;flex:1">
+                <button type="button" onclick="inboxPasteClipboard()" class="w-full py-3 mb-2 bg-gradient-to-r from-cyan-600 to-sky-500 text-white rounded-xl font-black text-[10px] tracking-widest uppercase active:scale-95 transition-all border border-cyan-300/40"><i class="fas fa-paste mr-1"></i> Paste &amp; Save from clipboard</button>
+                <textarea id="inbox-input" rows="2" placeholder="...or paste links here (one per line)" autocapitalize="off" autocorrect="off" spellcheck="false" class="w-full bg-black/30 rounded-xl p-3 outline-none font-medium text-xs text-white border border-white/10 shadow-inner"></textarea>
+                <button type="button" onclick="inboxSaveTyped()" class="w-full py-2.5 mt-2 bg-white/10 text-white rounded-xl text-[10px] font-black uppercase tracking-wider border border-white/15 active:scale-95">Save to Inbox</button>
+                <div id="inbox-list" class="flex-1 overflow-y-auto custom-scrollbar mt-4 space-y-2 pr-1" style="min-height:0"></div>
+            </div>
+            <div id="inbox-pick" style="display:none;flex-direction:column;min-height:0;flex:1">
+                <button type="button" onclick="inboxPickBack()" class="self-start mb-2 text-[10px] font-black uppercase tracking-widest text-cyan-300"><i class="fas fa-arrow-left mr-1"></i> Back</button>
+                <div id="inbox-pick-link" class="inbox-sub mb-2"></div>
+                <input type="text" id="inbox-pick-search" oninput="inboxPickRender()" placeholder="Search a model..." autocomplete="off" class="w-full bg-black/30 rounded-xl p-3 outline-none font-medium text-xs text-white border border-white/10 shadow-inner">
+                <div id="inbox-pick-list" class="flex-1 overflow-y-auto custom-scrollbar mt-2 pr-1" style="min-height:0"></div>
+            </div>
+        </div>
+    </div>
+
     <div id="update-log-modal" class="fixed inset-0 z-[1200] hidden flex items-center justify-center bg-black/60 backdrop-blur-xl p-4 transition-opacity">
         <div class="glass-card w-full max-w-md p-6 sm:p-8 relative flex flex-col max-h-[85vh]" onclick="event.stopPropagation()">
             <button onclick="closeUpdateLog();" class="absolute z-10 top-4 right-4 w-8 h-8 flex items-center justify-center rounded-full bg-white/10 hover:bg-red-500 hover:text-white transition-all border border-white/10 active:scale-90"><i class="fas fa-times text-sm"></i></button>
@@ -1139,11 +1244,15 @@
             <button id="global-search-btn-desk" onclick="toggleGlobalSearch()" class="w-12 rounded-xl bg-white/5 border border-white/10 text-gray-300 hover:text-white hover:bg-rose-500/40 hover:border-rose-500/50 transition-all flex items-center justify-center shadow-inner" title="Toggle Global Database Search (Ctrl+G)">
                 <i class="fas fa-globe"></i>
             </button>
+            <button id="search-help-btn-desk" type="button" onclick="toggleSearchHelp(event)" class="w-12 rounded-xl bg-white/5 border border-white/10 text-gray-300 hover:text-white hover:bg-rose-500/40 hover:border-rose-500/50 transition-all flex items-center justify-center shadow-inner font-black" title="Search tricks (fav:yes, links:>3, needs:details ...)">?</button>
         </div>
 
         <div class="mb-6 flex gap-2">
             <button id="bulk-toggle-btn" onclick="toggleBulkMode();" class="flex-1 py-3 text-center text-xs font-black uppercase tracking-wider bg-white/5 border border-white/10 rounded-xl hover:bg-rose-500/20 hover:border-rose-500/30 transition-all text-white shadow-inner" title="Shortcut: Ctrl+B">
                 <i class="fas fa-layer-group mr-1"></i> Group Play
+            </button>
+            <button id="inbox-btn-desk" onclick="openLinkInbox();" title="Save links now, make models later" class="flex-1 py-3 text-center text-xs font-black uppercase tracking-wider bg-white/5 border border-white/10 rounded-xl hover:bg-cyan-500/20 hover:border-cyan-500/30 transition-all text-white">
+                <i class="fas fa-inbox mr-1"></i> Inbox <span id="inbox-badge-desk" class="inbox-badge-desk hidden">0</span>
             </button>
         </div>
 
@@ -1177,7 +1286,7 @@
         </nav>
 
         <div class="mt-auto pt-4 border-t border-white/10">
-            <button onclick="toggleGlobalBlur();" class="flex items-center gap-4 px-6 py-3 rounded-2xl font-bold w-full text-left opacity-70 hover:opacity-100 hover:bg-white/5 transition-all text-sm mb-2">
+            <button onclick="toggleGlobalBlur();" title="Shortcut: X" class="flex items-center gap-4 px-6 py-3 rounded-2xl font-bold w-full text-left opacity-70 hover:opacity-100 hover:bg-white/5 transition-all text-sm mb-2">
                 <i id="blur-icon-desktop" class="fas fa-eye-slash w-5"></i> <span id="blur-text-desktop">Reveal All</span>
             </button>
             <button onclick="toggleTheme();" class="flex items-center gap-4 px-6 py-3 rounded-2xl font-bold w-full text-left opacity-70 hover:opacity-100 hover:bg-white/5 transition-all text-sm">
@@ -1210,6 +1319,7 @@
                         <input type="text" id="search-input-mob" oninput="syncSearch(this.value)" placeholder="Tell me your dirtiest craving... 👅" class="w-full py-2.5 pr-4 pl-10 rounded-xl outline-none font-semibold text-xs text-white">
                     </div>
                     <button id="global-search-btn-mob" onclick="toggleGlobalSearch()" class="px-3 rounded-xl bg-white/5 border border-white/10 text-gray-300 hover:text-white hover:bg-rose-500/40 transition-all flex items-center justify-center"><i class="fas fa-globe"></i></button>
+                    <button id="search-help-btn-mob" type="button" onclick="toggleSearchHelp(event)" class="px-3 rounded-xl bg-white/5 border border-white/10 text-gray-300 hover:text-white hover:bg-rose-500/40 transition-all flex items-center justify-center font-black text-xs" title="Search tricks">?</button>
                 </div>
             </div>
         </header>
@@ -1262,6 +1372,15 @@
                                     <select id="bulk-move-target" class="bg-transparent text-[10px] sm:text-xs font-bold outline-none cursor-pointer pl-2 w-24 sm:w-auto text-white !border-none !shadow-none"></select>
                                     <button onclick="bulkExecuteAction('move');" class="px-3 py-1.5 bg-white/20 text-white text-[10px] sm:text-xs font-black uppercase rounded-lg hover:bg-white/30 transition-all active:scale-95 border border-white/10">Shift</button>
                                 </div>
+                                <div class="flex items-center bg-white/10 p-1 rounded-xl gap-1 ml-2 border border-white/20 shadow-inner">
+                                    <select id="bulk-status-target" class="bg-transparent text-[10px] sm:text-xs font-bold outline-none cursor-pointer pl-2 w-24 sm:w-auto text-white !border-none !shadow-none">
+                                        <option value="wishlist" class="text-black">Wishlist</option>
+                                        <option value="progress" class="text-black">In progress</option>
+                                        <option value="done" class="text-black">Done</option>
+                                        <option value="" class="text-black">No status</option>
+                                    </select>
+                                    <button onclick="bulkExecuteAction('status');" class="px-3 py-1.5 bg-white/20 text-white text-[10px] sm:text-xs font-black uppercase rounded-lg hover:bg-white/30 transition-all active:scale-95 border border-white/10">Set</button>
+                                </div>
                                 
                                 <button onclick="toggleSelectAllBulk();" class="px-3 py-2 bg-rose-500/20 text-rose-300 text-[10px] sm:text-xs font-black uppercase rounded-xl hover:bg-rose-500/40 transition-all active:scale-95 ml-auto border border-rose-500/30">Select All</button>
                                 <button onclick="clearBulkSelection();" class="px-3 py-2 bg-white/10 text-white text-[10px] sm:text-xs font-black uppercase rounded-xl hover:bg-white/20 transition-all active:scale-95 border border-white/10">Drop it</button>
@@ -1275,6 +1394,9 @@
                                     <button onclick="clearCategoryFilter();" class="hover:text-white ml-1 transition-colors"><i class="fas fa-times"></i></button>
                                 </div>
                                 
+                                <button id="needs-chip" type="button" onclick="toggleNeedsDetails();" class="hidden items-center gap-2 px-4 py-2 rounded-full text-[10px] sm:text-xs font-black uppercase tracking-widest border border-amber-400/30 bg-amber-500/10 text-amber-300 backdrop-blur-md shadow-lg transition-all"><i class="fas fa-circle-exclamation"></i><span id="needs-chip-text">Needs details (0)</span></button>
+                                <div id="status-filter-row" style="display:none" class="flex flex-wrap items-center gap-1.5"></div>
+
                                 <div class="flex items-center gap-2 ml-auto sm:ml-0 bg-white/5 pr-2 rounded-xl border border-white/10 backdrop-blur-md shadow-inner">
                                     <label class="text-[10px] sm:text-xs font-black uppercase tracking-wider opacity-60 pl-3">Tease By:</label>
                                     <select id="sort-engine-select" onchange="render();" class="!bg-transparent !border-none !shadow-none py-2 px-2 text-[10px] sm:text-xs font-bold outline-none cursor-pointer text-white">
@@ -1399,6 +1521,7 @@
                 </div>
                 
                 <div id="category-stats"></div>
+                <div id="link-breakdown"></div>
 
                 <!-- TIMELINE RIVER: artifacts as a flowing river, swelling in the months you gathered the most -->
                 <div id="river-card" class="glass-card p-5 sm:p-8 space-y-4 font-bold text-sm mb-6 border-t-4 border-cyan-400 rounded-[30px]">
@@ -1497,6 +1620,14 @@
                         </div>
                     </div>
 
+                    <h3 class="text-[10px] sm:text-sm font-black uppercase tracking-widest opacity-60 ml-4 mb-2 text-white">Safety Net</h3>
+                    <div class="glass-card p-3 rounded-[30px] shadow-md border-t-2 border-t-white/20 mb-6">
+                        <button onclick="openTrashModal();" class="w-full p-4 sm:p-5 hover:bg-white/10 rounded-2xl text-left font-black text-white flex justify-between items-center transition-all text-xs sm:text-sm">
+                            <span class="flex items-center gap-4"><div class="w-8 h-8 rounded-full bg-amber-500/20 flex items-center justify-center border border-amber-500/30"><i class="fas fa-trash text-amber-300"></i></div> Recycle Bin <span id="trash-count" class="opacity-60 font-bold"></span></span>
+                            <i class="fas fa-chevron-right opacity-40 text-xs"></i>
+                        </button>
+                    </div>
+
                     <h3 class="text-[10px] sm:text-sm font-black uppercase tracking-widest opacity-60 ml-4 mb-2 text-white">Keep It Local</h3>
                     <div class="glass-card p-3 rounded-[30px] shadow-md border-t-2 border-t-white/20">
                         <button onclick="exportData(this);" class="w-full p-4 sm:p-5 hover:bg-white/10 rounded-2xl text-left font-black text-white flex justify-between items-center transition-all text-xs sm:text-sm">
@@ -1511,7 +1642,7 @@
                             <span class="flex items-center gap-4"><div class="w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center border border-emerald-500/30"><i class="fas fa-file-import text-emerald-300"></i></div> Inject New Desires</span>
                             <i class="fas fa-chevron-right opacity-40 text-xs"></i>
                         </button>
-                        <input type="file" id="import-input" class="hidden" accept=".json,.fdvault" multiple onchange="importData(event, this)">
+                        <input type="file" id="import-input" class="hidden" accept=".json,.fdvault,.fdenc" multiple onchange="importData(event, this)"> <button onclick="secOpen();" class="w-full p-4 sm:p-5 hover:bg-white/10 rounded-2xl text-left font-black text-white flex justify-between items-center transition-all text-xs sm:text-sm border-t border-white/5"> <span class="flex items-center gap-4"><div class="w-8 h-8 rounded-full bg-cyan-500/20 flex items-center justify-center border border-cyan-500/30"><i class="fas fa-lock text-cyan-300"></i></div> Secure Transfer</span> <i class="fas fa-chevron-right opacity-40 text-xs"></i> </button>
                         
                         <button onclick="openUpdateLog();" class="w-full p-4 sm:p-5 hover:bg-white/10 rounded-2xl text-left font-black text-white flex justify-between items-center transition-all text-xs sm:text-sm border-t border-white/5">
                             <span class="flex items-center gap-4"><div class="w-8 h-8 rounded-full bg-cyan-500/20 flex items-center justify-center border border-cyan-500/30"><i class="fas fa-history text-cyan-300"></i></div> View Update Log</span>
@@ -1539,7 +1670,11 @@
             
             <button onclick="closeModal();" class="absolute z-10 top-4 right-4 w-8 h-8 flex items-center justify-center rounded-full bg-white/10 hover:bg-red-500 hover:text-white transition-all border border-white/10 active:scale-90 shadow-sm"><i class="fas fa-times text-sm"></i></button>
 
-            <h3 id="modal-title" class="text-xl sm:text-2xl font-black mb-5 tracking-tight text-white drop-shadow-md">New Temptation</h3>
+            <h3 id="modal-title" class="text-xl sm:text-2xl font-black mb-4 tracking-tight text-white drop-shadow-md">New Temptation</h3>
+            <div id="quick-seg" class="flex gap-1 p-1 mb-5 rounded-xl bg-white/10 border border-white/15">
+                <button type="button" id="qm-full" onclick="setQuickMode(false)" class="flex-1 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-colors bg-rose-500 text-white">Full</button>
+                <button type="button" id="qm-quick" onclick="setQuickMode(true)" class="flex-1 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-colors text-white/60">Quick</button>
+            </div>
 
             <div id="modal-image-sec" class="relative">
                 <div id="drop-zone" onclick="handleDropZoneClick(event)" class="drop-zone w-full h-48 sm:h-56 rounded-2xl mb-2 flex flex-col items-center justify-center overflow-hidden cursor-pointer relative group touch-none">
@@ -1577,6 +1712,14 @@
                     <i class="fas fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 opacity-50 text-xs pointer-events-none text-white"></i>
                 </div>
                 
+                <div id="status-seg" class="flex gap-1 p-1 rounded-xl bg-white/5 border border-white/10" role="group" aria-label="Status">
+                    <button type="button" data-status="" onclick="setStatusInput('')" class="st-seg-btn on">None</button>
+                    <button type="button" data-status="wishlist" onclick="setStatusInput('wishlist')" class="st-seg-btn">Wishlist</button>
+                    <button type="button" data-status="progress" onclick="setStatusInput('progress')" class="st-seg-btn">In progress</button>
+                    <button type="button" data-status="done" onclick="setStatusInput('done')" class="st-seg-btn">Done</button>
+                </div>
+                <input type="hidden" id="status-input" value="">
+
                 <div class="relative">
                     <i class="fas fa-tags absolute left-4 top-1/2 -translate-y-1/2 opacity-50 text-xs text-white"></i>
                     <input type="text" id="category-input" oninput="trackDraftChanges()" placeholder="Kinks & Fetishes (Comma separated)" class="w-full rounded-xl p-3 pl-10 outline-none font-bold text-xs sm:text-sm text-white">
@@ -1597,21 +1740,29 @@
                 <div class="bg-rose-500/10 p-4 rounded-2xl border border-rose-400/30 mb-3 backdrop-blur-md shadow-inner">
                     <div class="flex justify-between items-center mb-2 px-1">
                         <span class="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-rose-300 drop-shadow-sm"><i class="fas fa-user-circle"></i> BIO / ​UNWRAP ME</span>
-                        <button onclick="smartScrapeDetails()" class="text-white bg-gradient-to-r from-rose-600 to-pink-500 hover:from-rose-500 hover:to-pink-400 text-[9px] px-3 py-1.5 rounded-lg font-black uppercase transition-all flex items-center gap-1 shadow-md border border-rose-400/50 active:scale-95"><i class="fas fa-wand-magic-sparkles"></i> Auto-Fill</button>
                     </div>
-                    <input type="text" id="bio-input" placeholder="https://www.example.com/..." oninput="trackDraftChanges()" class="w-full bg-black/30 rounded-xl p-2.5 outline-none font-medium text-xs text-white shadow-inner border border-white/10">
+                    <input type="text" id="bio-input" placeholder="https://www.example.com/..." oninput="trackDraftChanges(); linkRowsDirty();" class="w-full bg-black/30 rounded-xl p-2.5 outline-none font-medium text-xs text-white shadow-inner border border-white/10">
                 </div>
                 
                 <div class="bg-white/5 p-4 rounded-2xl border border-white/10 shadow-inner">
                     <div class="flex justify-between items-center mb-3 px-1">
-                        <span class="text-[9px] sm:text-[10px] font-black uppercase tracking-widest opacity-70 text-white"><i class="fas fa-link"></i> Secret Strings</span>
-                        <button onclick="addLinkField();" class="text-rose-300 hover:text-white text-[9px] sm:text-[10px] font-black uppercase tracking-wider bg-white/10 border border-white/10 px-3 py-1.5 rounded-lg transition-all shadow-sm">+ Add Tease</button>
+                        <span class="text-[9px] sm:text-[10px] font-black uppercase tracking-widest opacity-70 text-white"><i class="fas fa-link"></i> Secret Strings <span id="links-count" class="ml-1 px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-[9px]">0</span></span>
+                        <span class="text-[9px] font-bold opacity-50 text-white">first one = primary</span>
                     </div>
-                    <div id="links-container" class="space-y-2"></div>
+                    <div id="links-container" class="space-y-3"></div>
+                    <div class="flex gap-2 mt-3">
+                        <button type="button" onclick="addLinkField('', '', { focus: true });" class="flex-1 py-3 text-rose-300 hover:text-white text-[10px] font-black uppercase tracking-wider bg-white/10 border border-white/10 rounded-xl transition-all shadow-sm active:scale-95">+ Add Tease</button>
+                        <button type="button" onclick="toggleLinkPaste();" class="px-4 py-3 text-cyan-300 hover:text-white text-[10px] font-black uppercase tracking-wider bg-white/10 border border-white/10 rounded-xl transition-all shadow-sm active:scale-95"><i class="fas fa-paste mr-1"></i> Paste Many</button>
+                    </div>
+                    <div id="links-paste-box" class="hidden mt-3 space-y-2">
+                        <textarea id="links-paste-input" rows="4" placeholder="Paste links here - one per line" autocapitalize="off" autocorrect="off" spellcheck="false" class="w-full bg-black/30 rounded-xl p-3 outline-none font-medium text-xs text-white border border-white/10 shadow-inner"></textarea>
+                        <button type="button" onclick="applyLinkPaste();" class="w-full py-2.5 bg-gradient-to-r from-rose-600 to-pink-500 text-white rounded-xl text-[10px] font-black uppercase tracking-wider active:scale-95">Add these links</button>
+                    </div>
                 </div>
             </div>
             
-            <button onclick="saveEntry()" class="w-full py-4 bg-gradient-to-r from-rose-600 to-pink-500 hover:from-rose-500 hover:to-pink-400 text-white rounded-xl font-black text-[10px] sm:text-xs tracking-widest uppercase shadow-[0_5px_25px_rgba(255,20,147,0.4)] border border-rose-400/50 active:scale-95 transition-all" title="Shortcut: Ctrl+S">
+            <button type="button" id="save-another-btn" onclick="saveAndAddAnother()" style="display:none" class="w-full py-3.5 mb-3 bg-white/10 hover:bg-white/20 border border-white/20 text-white rounded-xl font-black text-[10px] sm:text-xs tracking-widest uppercase transition-all active:scale-95"><i class="fas fa-plus mr-2"></i>Save &amp; add another</button>
+            <button id="save-entry-btn" onclick="saveEntry()" class="w-full py-4 bg-gradient-to-r from-rose-600 to-pink-500 hover:from-rose-500 hover:to-pink-400 text-white rounded-xl font-black text-[10px] sm:text-xs tracking-widest uppercase shadow-[0_5px_25px_rgba(255,20,147,0.4)] border border-rose-400/50 active:scale-95 transition-all" title="Shortcut: Ctrl+S">
                 Keep This Secret
             </button>
         </div>
@@ -3142,55 +3293,6 @@
         }
 
         // ==========================
-        // SMART SCRAPER ENGINE
-        // ==========================
-        async function smartScrapeDetails() {
-            const urlInput = document.getElementById('bio-input').value.trim();
-            if (!urlInput) return showToast("Provide a Bio/Link URL first!", true);
-            showToast("Scraping secrets... 🕸️");
-            try {
-                const urlObj = new URL(urlInput);
-                const domainStr = urlObj.hostname.replace('www.', '').split('.')[0];
-                const capitalizedDomain = domainStr.charAt(0).toUpperCase() + domainStr.slice(1);
-                
-                if (!document.getElementById('title-input').value) document.getElementById('title-input').value = capitalizedDomain;
-
-                const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(urlInput)}`;
-                const response = await fetch(proxyUrl);
-                const data = await response.json();
-                
-                if (data.contents) {
-                    const parser = new DOMParser();
-                    const doc = parser.parseFromString(data.contents, "text/html");
-                    const metaTitle = doc.querySelector('title')?.innerText;
-                    const metaDesc = doc.querySelector('meta[name="description"]')?.content || "";
-                    const metaKeywords = doc.querySelector('meta[name="keywords"]')?.content || "";
-
-                    if (metaTitle && !document.getElementById('title-input').value.includes(capitalizedDomain)) {
-                         document.getElementById('title-input').value = metaTitle.split('|')[0].trim();
-                    }
-                    
-                    const currentTags = document.getElementById('category-input').value;
-                    if (!currentTags && (metaKeywords || metaDesc)) {
-                        let extractedTags = metaKeywords;
-                        if (!extractedTags && metaDesc) {
-                            const words = metaDesc.split(/\s+/).filter(w => w.length > 5).slice(0, 3);
-                            extractedTags = words.join(', ');
-                        }
-                        if(extractedTags) document.getElementById('category-input').value = extractedTags;
-                    }
-                    showToast("Extracted & Auto-Filled!");
-                } else {
-                    showToast("Extracted using basic domain parsing.");
-                }
-                trackDraftChanges();
-            } catch (err) {
-                console.error(err);
-                showToast("Scraping blocked, fallback used.", true);
-            }
-        }
-
-        // ==========================
         // ACTIVITY LOG
         // ==========================
         function logActivity(action, target, extraDetails = "") {
@@ -3340,7 +3442,7 @@
         function lockBgDim(v) { try { localStorage.setItem('v_max_lock_dim', String(v)); } catch (e) {} if (lockHallUI) lockHallUI.applyBg(); }
         function lockHallDeny() { if (lockHallUI) lockHallUI.deny(); }
 
-        function unlockSystem() {
+        function unlockSystem() { setTimeout(() => { try { updateInboxBadge(); } catch (e) {} }, 0);
             const lockDelay = lockHallUI ? lockHallUI.open() : 0; // door swings open first, then the overlay fades
             setTimeout(() => {
                 document.getElementById('lock-overlay').style.opacity = '0';
@@ -3528,6 +3630,7 @@
             const mobileHeader = document.querySelector('header');
             const mobileNav = document.getElementById('mobile-dynamic-nav');
             let lastScrollTop = 0;
+            let heroHidden = false; // true once the cinematic hero has fully scrolled off-screen
             const cinematicOnThisDevice = isCinematicEnabled(); // decided once at load, not re-checked per scroll frame
 
             if (mainContent) {
@@ -3538,29 +3641,43 @@
                     requestAnimationFrame(() => {
                         let currentScroll = mainContent.scrollTop;
 
-                        // Cinematic Scale & Fade — skipped entirely on low-power devices,
-                        // not just hidden by CSS, so weak devices never pay for the math.
-                        // Effect maxes out once content is fully faded (300px) and the
-                        // background reaches its capped zoom (900px) — past that, skip
-                        // the math and the style writes entirely instead of endlessly
-                        // recalculating (and re-scaling the bg) for the rest of a long
-                        // scroll session.
-                        const CINE_MAX_SCROLL = 900;
-                        const MAX_BG_SCALE = 1.4; // hard cap so the bg image never zooms past this, however far the user scrolls
-                        if (cinematicOnThisDevice && activePage === 'vault' && !isGlobalSearch && currentScroll <= CINE_MAX_SCROLL) {
-                            const cineContent = document.getElementById('cinematic-content');
-                            const cineBg = document.getElementById('cinematic-bg');
-                            const cineFallbackBg = document.getElementById('cinematic-fallback-bg');
-                            if (cineContent && cineBg) {
-                                const opacity = Math.max(0, 1 - currentScroll / 300);
-                                const scaleText = Math.max(0.8, 1 - currentScroll / 800);
-                                const translateY = currentScroll * 0.4;
-                                const scaleBg = Math.min(MAX_BG_SCALE, 1 + currentScroll / 1500);
+                        // Cinematic hero — scrolls away WITH the page at 85% of scroll speed
+                        // (parallax: the hero is pushed down by 15% of the scroll distance, so
+                        // its net upward speed is 85%). Once it is fully off-screen it is hidden
+                        // and all the math below is skipped until the user scrolls back up.
+                        // Skipped entirely on low-power devices, not just hidden by CSS.
+                        const HERO_SPEED = 0.85;
+                        const MAX_BG_SCALE = 1.4; // hard cap so the bg image never zooms past this
+                        const heroEl = document.getElementById('cinematic-intro-container');
+                        if (heroEl) {
+                            if (cinematicOnThisDevice && activePage === 'vault' && !isGlobalSearch) {
+                                const goneAt = heroEl.offsetHeight / HERO_SPEED + 40; // scroll distance at which the hero is fully off-screen
+                                if (currentScroll <= goneAt) {
+                                    if (heroHidden) { heroEl.style.visibility = ''; heroHidden = false; }
+                                    heroEl.style.transform = `translate3d(0, ${currentScroll * (1 - HERO_SPEED)}px, 0)`;
+                                    const cineContent = document.getElementById('cinematic-content');
+                                    const cineBg = document.getElementById('cinematic-bg');
+                                    const cineFallbackBg = document.getElementById('cinematic-fallback-bg');
+                                    if (cineContent && cineBg) {
+                                        const opacity = Math.max(0, 1 - currentScroll / 300);
+                                        const scaleText = Math.max(0.8, 1 - currentScroll / 800);
+                                        const translateY = currentScroll * 0.4;
+                                        const scaleBg = Math.min(MAX_BG_SCALE, 1 + currentScroll / 1500);
 
-                                cineContent.style.opacity = opacity;
-                                cineContent.style.transform = `scale(${scaleText}) translateY(${translateY}px)`;
-                                cineBg.style.transform = `scale(${scaleBg})`;
-                                if (cineFallbackBg) cineFallbackBg.style.transform = `scale(${scaleBg})`;
+                                        cineContent.style.opacity = opacity;
+                                        cineContent.style.transform = `scale(${scaleText}) translateY(${translateY}px)`;
+                                        cineBg.style.transform = `scale(${scaleBg})`;
+                                        if (cineFallbackBg) cineFallbackBg.style.transform = `scale(${scaleBg})`;
+                                    }
+                                } else if (!heroHidden) {
+                                    heroEl.style.visibility = 'hidden';
+                                    heroHidden = true;
+                                }
+                            } else if (heroHidden || heroEl.style.transform) {
+                                // left the vault page / global search: clear any leftover offset
+                                heroEl.style.transform = '';
+                                heroEl.style.visibility = '';
+                                heroHidden = false;
                             }
                         }
 
@@ -3612,6 +3729,7 @@
                     if (isShortcutsModalOpen) closeShortcutsModal();
                     if (isViewerOpen) closeViewModal();
                     if (isEditModalOpen) closeModal();
+                    const inboxM = document.getElementById('link-inbox-modal'); if (inboxM && !inboxM.classList.contains('hidden')) closeLinkInbox();
                     const secModal = document.getElementById('section-modal');
                     if (secModal && !secModal.classList.contains('hidden')) closeSectionModal();
                     return;
@@ -3706,6 +3824,14 @@
                         toggleSelectAllBulk();
                         return;
                     }
+                }
+
+                // X = Reveal All / Hide All (privacy screen). Plain key only: ignored while typing, with
+                // modifiers, on key-repeat, or while any popup / the lock screen is up. Inside the image
+                // viewer X keeps its own job (clear view) and is handled above.
+                if ((e.key === 'x' || e.key === 'X') && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat && !targetIsInput) {
+                    const popupUp = ['section-modal', 'security-settings-modal', 'link-inbox-modal'].some(id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); });
+                    if (!isViewerOpen && !isEditModalOpen && !isShortcutsModalOpen && !isBoardPickerOpen && !isBoardModalOpen && !popupUp && activeSecurityMode !== 'locked') { e.preventDefault(); toggleGlobalBlur(); return; }
                 }
 
                 if (e.altKey && !targetIsInput) {
@@ -3968,7 +4094,9 @@
             const isStatsActive = (activePage === 'stats') ? 'nav-active-mobile drop-shadow-lg' : '';
             const isSettingsActive = (activePage === 'settings') ? 'nav-active-mobile drop-shadow-lg' : '';
             
+            const inboxN = inboxCount(), inboxShow = inboxN > 0 && activeSecurityMode !== 'fake';
             mobileHTML += `
+            <button onclick="openLinkInbox();" class="relative w-12 h-12 rounded-full flex flex-shrink-0 items-center justify-center text-xl nav-mobile-btn" title="Link Inbox"><i class="fas fa-inbox"></i><span class="inbox-badge-mob ${inboxShow ? '' : 'hidden'}">${inboxN}</span></button>
             <button onclick="nav('tournament', this, true);" class="w-12 h-12 rounded-full flex flex-shrink-0 items-center justify-center text-xl nav-mobile-btn ${isTourneyActive}" title="Tournament"><i class="fas fa-trophy"></i></button>
             <button onclick="nav('fame', this, true);" class="w-12 h-12 rounded-full flex flex-shrink-0 items-center justify-center text-xl nav-mobile-btn ${isFameActive}" title="Hall of Fame"><i class="fas fa-crown"></i></button>
             <button onclick="nav('achievements', this, true);" class="w-12 h-12 rounded-full flex flex-shrink-0 items-center justify-center text-xl nav-mobile-btn ${isAchievementsActive}" title="Achievement Hall"><i class="fas fa-award"></i></button>
@@ -4805,6 +4933,7 @@
                 ['Hold Q', 'Empire Wheel: aim, release to enter'],
                 ['W', 'Gates: browse every Empire as cinematic cards'],
                 ['C', 'Codex: your discoveries and empire chronicles'],
+                ['X', 'Reveal All / Hide All (privacy screen)'],
                 ['?', 'Show this cheat-sheet'],
                 ['Esc', 'Close whatever is open'],
             ]},
@@ -4998,12 +5127,14 @@
         }
         try { if(localStorage.getItem('v_max_theme') === 'dark' || (!localStorage.getItem('v_max_theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) toggleTheme(); } catch (themeErr) { console.error(themeErr); }
         
-        const req = indexedDB.open("VaultMaxDB", 1); 
-        req.onupgradeneeded = (e) => e.target.result.createObjectStore(STORE_NAME, { keyPath: "id" }); 
-        req.onsuccess = (e) => { db = e.target.result; renderNav(); updateCinematicHeader(); }; 
+        const TRASH_STORE = "trash";
+        const req = indexedDB.open("VaultMaxDB", 2); 
+        req.onupgradeneeded = (e) => { const d = e.target.result; if (!d.objectStoreNames.contains(STORE_NAME)) d.createObjectStore(STORE_NAME, { keyPath: "id" }); if (!d.objectStoreNames.contains(TRASH_STORE)) d.createObjectStore(TRASH_STORE, { keyPath: "id" }); }; 
+        req.onsuccess = (e) => { db = e.target.result; renderNav(); updateCinematicHeader(); trashPurgeExpired(); }; 
         req.onerror = () => showToast("Access Denied", true);
         
         function refreshData(callback = null) { 
+            try { trashRefreshCount(); } catch (cnErr) {}
             if (activeSecurityMode === 'fake') {
                 vaultData = []; render(); updateStats(); if(activePage === 'fame') renderHallOfFame(); if(callback) callback(); return;
             }
@@ -5029,13 +5160,13 @@
 
         function trackDraftChanges() { 
             if (editId) return; const linkRows = document.querySelectorAll('.url-row'); const urlsArray = []; linkRows.forEach(r => { const l = r.querySelector('.link-label-input').value.trim(); const u = r.querySelector('.link-url-input').value.trim(); if(u) urlsArray.push({ label: l, url: u }); }); 
-            const ds = { title: document.getElementById('title-input').value, sectionId: document.getElementById('section-input').value, tags: document.getElementById('category-input').value, rarity: document.getElementById('art-rarity').value.trim(), bioLink: document.getElementById('bio-input').value, urls: urlsArray, imgPos: currentImgPosition, imgScale: currentImgScale, mentions: currentMentionsArray }; localStorage.setItem('v_max_editor_draft', JSON.stringify(ds)); 
+            const ds = { title: document.getElementById('title-input').value, sectionId: document.getElementById('section-input').value, tags: document.getElementById('category-input').value, rarity: document.getElementById('art-rarity').value.trim(), status: normStatus(document.getElementById('status-input').value), bioLink: document.getElementById('bio-input').value, urls: urlsArray, imgPos: currentImgPosition, imgScale: currentImgScale, mentions: currentMentionsArray }; localStorage.setItem('v_max_editor_draft', JSON.stringify(ds)); 
         }
         
         function checkUnsavedDraft() { 
             const r = localStorage.getItem('v_max_editor_draft'); if (!r) return; 
-            try { const d = JSON.parse(r); if (d.title || d.tags || d.sectionId || d.bioLink || (d.urls && d.urls.length) || d.imgPos || d.rarity || (d.mentions && d.mentions.length)) { document.getElementById('title-input').value = d.title || ''; document.getElementById('section-input').value = d.sectionId || activeSectionId; document.getElementById('category-input').value = d.tags || ''; document.getElementById('bio-input').value = d.bioLink || ''; document.getElementById('art-rarity').value = d.rarity || ''; 
-            currentMentionsArray = d.mentions ? (Array.isArray(d.mentions) ? d.mentions : d.mentions.split(',').filter(Boolean)) : []; renderMentionPills();
+            try { const d = JSON.parse(r); if (d.title || d.tags || d.sectionId || d.bioLink || (d.urls && d.urls.length) || d.imgPos || d.rarity || d.status || (d.mentions && d.mentions.length)) { document.getElementById('title-input').value = d.title || ''; document.getElementById('section-input').value = d.sectionId || activeSectionId; document.getElementById('category-input').value = d.tags || ''; document.getElementById('bio-input').value = d.bioLink || ''; document.getElementById('art-rarity').value = d.rarity || ''; 
+            currentMentionsArray = d.mentions ? (Array.isArray(d.mentions) ? d.mentions : d.mentions.split(',').filter(Boolean)) : []; renderMentionPills(); setStatusValue(d.status || '');
             const c = document.getElementById('links-container'); c.innerHTML = ''; if (d.urls && d.urls.length) { d.urls.forEach(u => addLinkField(typeof u === 'string' ? '' : u.label, typeof u === 'string' ? u : u.url)); } else addLinkField(); if (d.imgPos) currentImgPosition = d.imgPos; if (d.imgScale) currentImgScale = d.imgScale; showToast("Restored your unsaved tease."); } } catch(e) { localStorage.removeItem('v_max_editor_draft'); } 
         }
         
@@ -5104,6 +5235,7 @@
             if (bulkSelectedIds.size === 0) return showToast("Nothing selected for group play.", true); 
             const targetIds = Array.from(bulkSelectedIds); 
             if (type === 'export') return exportSelectedData(targetIds);
+            if (type === 'delete') return bulkDeleteToTrash(targetIds);
 
             const tx = db.transaction(STORE_NAME, "readwrite"); 
             const store = tx.objectStore(STORE_NAME); 
@@ -5119,6 +5251,10 @@
                 if (!window.confirm(`Shift ${targetIds.length} elements to "${secName}"?`)) return; 
                 targetIds.forEach(id => { const i = vaultData.find(x => x.id === id); if (i) { i.sectionId = targetSecId; store.put(i); } }); 
                 tx.oncomplete = () => { logActivity("Bulk Moved", `${targetIds.length} items shifted to ${secName}`); showToast(`Shifted ${targetIds.length} secrets to "${secName}"`); clearBulkSelection(); refreshData(); }; 
+            } else if (type === 'status') { 
+                const v = normStatus(document.getElementById('bulk-status-target').value), lbl = v ? STATUS_META[v].label : 'No status'; 
+                targetIds.forEach(id => { const i = vaultData.find(x => x.id === id); if (i) { if (v) i.status = v; else delete i.status; store.put(i); } }); 
+                tx.oncomplete = () => { logActivity("Bulk Status", `${targetIds.length} items set to ${lbl}`); showToast(`Status set: ${lbl}`); clearBulkSelection(); refreshData(); }; 
             }
         }
         
@@ -5144,6 +5280,26 @@
             render(); 
         }
         function getDomainText(url) { try { return new URL(url).hostname.replace('www.', ''); } catch(e) { return 'Link'; } }
+// Auto title for a link with no label: readable text from the URL slug, else the domain.
+function getLinkTitle(url) {
+  try {
+    const u = new URL(/^[a-z][a-z0-9+.\-]*:/i.test(url) ? url : 'https://' + url);
+    if (!/^https?:$/i.test(u.protocol)) return getDomainText(url) || url.replace(/^[a-z][a-z0-9+.\-]*:/i, '');
+    const segs = u.pathname.split('/').filter(Boolean).map(sg => {
+      let t = sg; try { t = decodeURIComponent(sg); } catch (e) {}
+      return t.replace(/\.(html?|php|aspx?|jsp)$/i, '');
+    });
+    let best = '', bestWords = 1;
+    segs.forEach(sg => {
+      const words = sg.split(/[-_+\s]+/).filter(Boolean);
+      if (words.length >= bestWords && words.length >= 2) { best = sg; bestWords = words.length; }
+    });
+    if (!best) return getDomainText(url);
+    const title = best.split(/[-_+\s]+/).filter(Boolean)
+      .map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ').trim();
+    return title.length > 90 ? title.slice(0, 87) + '...' : (title || getDomainText(url));
+  } catch (e) { return getDomainText(url); }
+}
         function setCategoryFilter(cat) { activeCategoryFilter = cat; document.getElementById('active-filter-text').innerText = cat; document.getElementById('active-filter-badge').classList.remove('hidden'); document.getElementById('active-filter-badge').classList.add('flex'); render(true); }
 
         let currentFilteredList = [];
@@ -5195,7 +5351,7 @@
             (item.urls || []).forEach(u => {
                 const url = String((typeof u === 'string' ? u : (u && u.url)) || '').trim(); if (!url) return;
                 if (/^[a-z][a-z0-9+.\-]*:/i.test(url) && !/^(https?:\/\/|mailto:|tel:)/i.test(url)) return; // javascript:, data: ... are never shown or counted
-                out.push({ url: url, label: (typeof u === 'string' ? '' : (u.label || '')) || getDomainText(url) });
+                out.push({ url: url, label: (typeof u === 'string' ? '' : (u.label || '')) || getLinkTitle(url) });
             });
             return out;
         }
@@ -5232,13 +5388,27 @@
             pop.style.cssText = loreCardVars(item.sectionId); // the popover wears the same empire colours as its card
             pop.textContent = '';
             const head = document.createElement('div'); head.className = 'lp-head';
-            const t1 = document.createElement('span'); t1.textContent = item.title || 'Links'; const t2 = document.createElement('span'); t2.textContent = links.length + (links.length === 1 ? ' link' : ' links');
+            const t1 = document.createElement('span'); t1.textContent = item.title || 'Links';
+            const t2 = document.createElement('span'); t2.className = 'lp-meta';
+            const cnt = document.createElement('span'); cnt.textContent = links.length + (links.length === 1 ? ' link' : ' links'); t2.appendChild(cnt);
+            if (links.length > 1) { const ca = document.createElement('button'); ca.type = 'button'; ca.className = 'lp-copyall'; ca.innerHTML = '<i class="fas fa-copy"></i> Copy all'; ca.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); copyLinkText(links.map(l => safeLinkHref(l.url)).join('\n'), links.length + ' links copied'); }); t2.appendChild(ca); }
             head.appendChild(t1); head.appendChild(t2); pop.appendChild(head);
-            links.forEach(l => {
-                const href = safeLinkHref(l.url); let dom = ''; try { dom = new URL(href).hostname.replace(/^www\./, ''); } catch (err) { dom = l.url; }
-                const a = document.createElement('a'); a.className = 'lp-row'; a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer';
-                a.innerHTML = '<span class="lp-ico"><i class="fas ' + (l.bio ? 'fa-circle-user' : 'fa-link') + '"></i></span><span class="lp-txt"><div class="lp-label"></div><div class="lp-dom"></div></span><i class="fas fa-arrow-up-right-from-square lp-go"></i>';
-                a.querySelector('.lp-label').textContent = l.label; a.querySelector('.lp-dom').textContent = dom; pop.appendChild(a);
+            // links from the same website sit together (your order is kept; the first link is the primary one)
+            const groups = [], gmap = new Map();
+            links.forEach((l, idx) => { const hh = linkHostOf(l.url), k = hh || ('#' + idx); let g = gmap.get(k); if (!g) { g = { host: hh, items: [] }; gmap.set(k, g); groups.push(g); } g.items.push({ l: l, idx: idx }); });
+            groups.forEach(g => {
+                if (g.host && g.items.length > 1) { const gh = document.createElement('div'); gh.className = 'lp-group'; gh.innerHTML = linkFavHTML(g.host); const gt = document.createElement('span'); gt.textContent = g.host + ' \u00b7 ' + g.items.length; gh.appendChild(gt); pop.appendChild(gh); }
+                g.items.forEach(o => {
+                    const l = o.l, href = safeLinkHref(l.url); let dom = ''; try { dom = new URL(href).hostname.replace(/^www\./, ''); } catch (err) { dom = l.url; }
+                    const row = document.createElement('div'); row.className = 'lp-item';
+                    const a = document.createElement('a'); a.className = 'lp-row'; a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer';
+                    a.innerHTML = '<span class="lp-ico">' + (l.bio ? '<i class="fas fa-circle-user"></i>' : linkFavHTML(l.url)) + '</span><span class="lp-txt"><div class="lp-label"></div><div class="lp-dom"></div></span><i class="fas fa-arrow-up-right-from-square lp-go"></i>';
+                    a.querySelector('.lp-label').textContent = l.label; a.querySelector('.lp-dom').textContent = dom;
+                    if (o.idx === 0 && links.length > 1) { const st = document.createElement('i'); st.className = 'fas fa-star lp-star'; st.title = 'Primary link'; a.querySelector('.lp-label').appendChild(st); }
+                    const cp = document.createElement('button'); cp.type = 'button'; cp.className = 'lp-copy'; cp.title = 'Copy link'; cp.setAttribute('aria-label', 'Copy link'); cp.innerHTML = '<i class="fas fa-copy"></i>';
+                    cp.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); copyLinkText(href, 'Link copied'); });
+                    row.appendChild(a); row.appendChild(cp); pop.appendChild(row);
+                });
             });
             bg.style.display = 'block'; pop.style.display = 'block'; pop.style.visibility = 'hidden';
             if (window.innerWidth > 640) {
@@ -5300,7 +5470,7 @@
                     <div class="mt-5 flex-grow flex flex-col justify-between relative z-10"> 
                         <div> 
                             <div class="flex justify-between items-start mb-2 gap-2"><h4 class="text-base sm:text-lg font-black truncate uppercase tracking-tight flex-grow text-white drop-shadow-md">${crownIcon}${item.title || 'Nameless Tease'}</h4></div> 
-                            <div class="flex items-center mb-3"><span class="text-[8px] font-bold text-white uppercase bg-white/10 px-2 py-1 rounded-md border border-white/10 shadow-sm"><i class="far fa-clock text-rose-300 mr-1"></i> ${dStr}</span> ${linkCountHTML}</div>
+                            <div class="flex items-center flex-wrap gap-y-1.5 mb-3"><span class="text-[8px] font-bold text-white uppercase bg-white/10 px-2 py-1 rounded-md border border-white/10 shadow-sm"><i class="far fa-clock text-rose-300 mr-1"></i> ${dStr}</span> ${linkCountHTML}${statusChipHTML(item)}${needsBadgeHTML(item)}</div>
                             ${bioHTML} ${tagsHTML} 
                         </div> 
                         <div class="flex gap-2 mt-4 pt-4 border-t border-white/10"> 
@@ -5353,13 +5523,20 @@
             animateCurrentRenderPass = animateEntrance && isCinematicEnabled();
             stopHoverPreview(); // the grid is about to be rebuilt; don't leave a video (or its blob URL) behind
             const grid = document.getElementById('vault-grid'); 
-            const q = (document.getElementById('search-input-desk').value || document.getElementById('search-input-mob').value).toLowerCase().trim(); 
+            const rawQ = (document.getElementById('search-input-desk').value || document.getElementById('search-input-mob').value || '').trim(); 
+            const q = rawQ.toLowerCase(); 
+            const parsedQ = q ? parseSearchQuery(rawQ) : null, advancedQ = !!(parsedQ && parsedQ.advanced); renderSearchChips(parsedQ);
             const sortVal = document.getElementById('sort-engine-select').value; 
             
-            let filtered = isGlobalSearch ? vaultData : vaultData.filter(i => i.sectionId === activeSectionId); 
+            let filtered = (isGlobalSearch || (advancedQ && parsedQ.forceGlobal)) ? vaultData : vaultData.filter(i => i.sectionId === activeSectionId); 
+            updateNeedsChip(activeSecurityMode === 'real' ? filtered.reduce((n, i) => n + (missingDetails(i).length ? 1 : 0), 0) : 0);
+            updateStatusFilterRow(filtered);
             
-            if(q) { filtered = filtered.filter(i => { const mTxt = (i.title && i.title.toLowerCase().includes(q)) || (i.content && i.content.toLowerCase().includes(q)); const mTags = i.categories && i.categories.some(t => t.toLowerCase().includes(q.replace('#',''))); return mTxt || mTags; }); }
+            if (q && advancedQ) { filtered = filtered.filter(i => matchesQuery(i, parsedQ)); }
+            else if(q) { filtered = filtered.filter(i => { const mTxt = (i.title && i.title.toLowerCase().includes(q)) || (i.content && i.content.toLowerCase().includes(q)); const mTags = i.categories && i.categories.some(t => t.toLowerCase().includes(q.replace('#',''))); return mTxt || mTags; }); }
             if (activeCategoryFilter) filtered = filtered.filter(i => i.categories && i.categories.includes(activeCategoryFilter)); 
+            if (needsDetailsOnly) filtered = filtered.filter(i => missingDetails(i).length);
+            if (activeStatusFilter) filtered = filtered.filter(i => (i.status || '') === activeStatusFilter);
             
             filtered.sort((a, b) => { 
                 const aPinned = a.isPinned || false; const bPinned = b.isPinned || false;
@@ -5454,8 +5631,8 @@
             if (item.urls && item.urls.length > 0) {
                 linksHTML = `<div class="flex flex-wrap gap-2 mt-3">`;
                 item.urls.forEach(u => {
-                    let urlStr = typeof u === 'string' ? u : u.url; let labelStr = typeof u === 'string' ? getDomainText(urlStr) : (u.label || getDomainText(urlStr));
-                    if(urlStr.trim()) linksHTML += `<a href="${urlStr}" target="_blank" onclick="event.stopPropagation();" class="px-4 py-2 bg-white/10 hover:bg-white/20 border border-white/20 backdrop-blur-md text-white text-[10px] font-black uppercase tracking-wider rounded-xl transition-all flex items-center gap-2 shadow-lg"><i class="fas fa-link text-cyan-300"></i> ${labelStr}</a>`;
+                    let urlStr = typeof u === 'string' ? u : u.url; let labelStr = typeof u === 'string' ? getLinkTitle(urlStr) : (u.label || getLinkTitle(urlStr));
+                    if(urlStr.trim()) linksHTML += `<a href="${urlStr}" target="_blank" onclick="event.stopPropagation();" class="px-4 py-2 bg-white/10 hover:bg-white/20 border border-white/20 backdrop-blur-md text-white text-[10px] font-black uppercase tracking-wider rounded-xl transition-all flex items-center gap-2 shadow-lg"><span class="lnk-ico-sm">${linkFavHTML(urlStr)}</span> ${escHtml(labelStr)}</a>`;
                 });
                 linksHTML += `</div>`;
             }
@@ -5513,6 +5690,8 @@
                             <span class="text-[10px] font-black text-white tracking-widest uppercase bg-white/10 px-3 py-1.5 rounded-lg backdrop-blur-md border border-white/20 shadow-sm"><i class="far fa-clock text-cyan-300 mr-1.5"></i> ${dStr}</span>
                         </div>
                         <h3 class="text-3xl sm:text-6xl font-black text-white uppercase tracking-tighter drop-shadow-[0_5px_15px_rgba(0,0,0,0.8)]">${crownViewer}${item.title || 'Nameless Tease'}</h3>
+                        ${needsViewerHTML(item)}
+                        ${statusViewerHTML(item)}
                         <div class="flex flex-wrap gap-2 mt-2">${tagsHTML}</div>
                         <div class="flex flex-wrap items-center mt-2">${bioHTML}${linksHTML}</div>
                         ${mentionsHTML}
@@ -5676,9 +5855,319 @@
             setTimeout(() => { modal.classList.add('hidden'); resetViewerZoom(); if (viewerCurrentObjectUrl) { URL.revokeObjectURL(viewerCurrentObjectUrl); viewerCurrentObjectUrl = null; } Object.values(viewerThumbUrls).forEach(u => { if (typeof u === 'string' && u.startsWith('blob:')) URL.revokeObjectURL(u); }); viewerThumbUrls = {}; viewerSelectMode = false; viewerSelectedIndices = new Set(); if (windowDoDragViewer) { window.removeEventListener('mousemove', windowDoDragViewer); window.removeEventListener('touchmove', windowDoDragViewer); } if (windowEndDragViewer) { window.removeEventListener('mouseup', windowEndDragViewer); window.removeEventListener('touchend', windowEndDragViewer); } }, 300);
         }
 
-        function addLinkField(label = "", url = "") { const c = document.getElementById('links-container'); const d = document.createElement('div'); d.className = "flex gap-2 url-row"; d.innerHTML = `<input type="text" placeholder="Name" value="${label}" oninput="trackDraftChanges()" class="w-1/3 bg-white/5 rounded-xl p-3 outline-none font-medium text-xs link-label-input text-white border border-white/10 shadow-inner"><input type="url" placeholder="https://..." value="${url}" oninput="trackDraftChanges()" class="w-2/3 bg-white/5 rounded-xl p-3 outline-none font-medium text-xs link-url-input text-white border border-white/10 shadow-inner"><button onclick="this.parentElement.remove(); trackDraftChanges();" class="w-10 flex-shrink-0 flex items-center justify-center text-red-400 bg-red-500/20 border border-red-500/30 hover:bg-red-500 hover:text-white rounded-xl transition-all shadow-sm"><i class="fas fa-trash-alt text-xs"></i></button>`; c.appendChild(d); }
+        // ===== LINK TOOLS · add-modal rows, site icons, live duplicate check, paste-many, copy =====
+        // Site icons: every link shows the icon of the website it points to. The icon is fetched from
+        // Google's favicon service (only the site's domain is sent, never the full link). Falls back to a
+        // plain link icon if it can't load. To switch icons off: localStorage.setItem('v_max_link_icons','0')
+        function linkIconsOn() { try { return localStorage.getItem('v_max_link_icons') !== '0'; } catch (e) { return true; } }
+        function linkHostOf(raw) {
+            let u = String(raw || '').trim(); if (!u || /^(mailto:|tel:)/i.test(u)) return '';
+            if (!/^[a-z][a-z0-9+.\-]*:\/\//i.test(u)) u = 'https://' + u.replace(/^\/+/, '');
+            try { const h = new URL(u).hostname.replace(/^www\./i, '').toLowerCase(); return /^[a-z0-9.\-]+\.[a-z0-9\-]{2,}$/.test(h) ? h : ''; } catch (e) { return ''; }
+        }
+        function linkNameFromHost(h) {
+            if (!h) return ''; const p = h.split('.');
+            let core = (p.length >= 3 && p[p.length - 1].length === 2 && /^(co|com|org|net|gov|edu|ac)$/.test(p[p.length - 2])) ? p[p.length - 3] : (p[p.length - 2] || p[0]);
+            core = core.replace(/[-_]+/g, ' '); return core.charAt(0).toUpperCase() + core.slice(1);
+        }
+        function linkIcoFail(img) { const i = document.createElement('i'); i.className = 'fas fa-link'; if (img.parentNode) img.replaceWith(i); }
+        function linkFavHTML(raw) {
+            const h = linkHostOf(raw); if (!h || !linkIconsOn()) return '<i class="fas fa-link"></i>';
+            return '<img src="https://www.google.com/s2/favicons?sz=64&domain=' + encodeURIComponent(h) + '" alt="" width="18" height="18" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="linkIcoFail(this)">';
+        }
+        function parseLinkTokens(text) {
+            const seen = new Set(), out = [];
+            String(text || '').split(/\s+/).forEach(t => { t = t.trim(); if (!t) return; if (!(/^https?:\/\//i.test(t) || /^(www\.)?[a-z0-9\-]+(\.[a-z0-9\-]+)+(\/\S*)?$/i.test(t))) return; const k = t.toLowerCase(); if (seen.has(k)) return; seen.add(k); out.push(t); });
+            return out;
+        }
+        function copyLinkText(text, okMsg) {
+            const done = () => showToast(okMsg || 'Copied');
+            const fallback = () => { try { const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:-100px;opacity:0'; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); if (ok) done(); else showToast('Copy failed', true); } catch (e) { showToast('Copy failed', true); } };
+            if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+        }
+
+        let _lnkT = 0;
+        function linkRowsDirty() { clearTimeout(_lnkT); _lnkT = setTimeout(refreshLinkRows, 220); }
+        function refreshLinkRows() {
+            const c = document.getElementById('links-container'); if (!c) return;
+            const rows = [...c.querySelectorAll('.url-row')];
+            const owners = new Map();
+            for (const it of vaultData) {
+                if (it.id === editId) continue; const t = it.title || 'Nameless Tease';
+                (it.urls || []).forEach(u => { const k = String((typeof u === 'string' ? u : (u && u.url)) || '').trim().toLowerCase(); if (k && !owners.has(k)) owners.set(k, t); });
+                const b = String(it.bioLink || '').trim().toLowerCase(); if (b && !owners.has(b)) owners.set(b, t);
+            }
+            const bioEl = document.getElementById('bio-input'); const bio = bioEl ? bioEl.value.trim().toLowerCase() : '';
+            const seen = new Set(); let filled = 0;
+            rows.forEach((r, i) => {
+                const raw = r.querySelector('.link-url-input').value.trim(), key = raw.toLowerCase(), h = linkHostOf(raw);
+                if (raw) filled++;
+                if (r.dataset.host !== h) { r.dataset.host = h; r.querySelector('.lnk-ico').innerHTML = linkFavHTML(raw); }
+                r.querySelector('.link-label-input').placeholder = linkNameFromHost(h) || 'Name';
+                let msg = '';
+                if (key) {
+                    if (bio && key === bio) msg = 'Same as the profile link above';
+                    else if (seen.has(key)) msg = 'Already added in this list';
+                    else if (owners.has(key)) msg = 'Already saved in "' + owners.get(key) + '"';
+                    seen.add(key);
+                }
+                const w = r.querySelector('.link-warn'); w.textContent = msg; w.classList.toggle('hidden', !msg);
+                r.querySelector('[data-act="up"]').disabled = (i === 0);
+                r.querySelector('[data-act="down"]').disabled = (i === rows.length - 1);
+            });
+            const cnt = document.getElementById('links-count'); if (cnt) cnt.textContent = filled;
+        }
+        function addLinkField(label = "", url = "", opts) {
+            const c = document.getElementById('links-container'); if (!c) return null;
+            const d = document.createElement('div'); d.className = 'url-row link-row';
+            d.innerHTML = '<div class="flex items-center gap-1.5">' +
+                '<span class="lnk-ico"><i class="fas fa-link"></i></span>' +
+                '<input type="text" placeholder="Name" class="link-label-input min-w-0 flex-1 bg-white/5 rounded-xl p-2.5 outline-none font-medium text-xs text-white border border-white/10 shadow-inner">' +
+                '<button type="button" class="lnk-mini" data-act="up" title="Move up" aria-label="Move up"><i class="fas fa-chevron-up"></i></button>' +
+                '<button type="button" class="lnk-mini" data-act="down" title="Move down" aria-label="Move down"><i class="fas fa-chevron-down"></i></button>' +
+                '<button type="button" class="lnk-mini lnk-del" data-act="del" title="Remove" aria-label="Remove link"><i class="fas fa-trash-alt"></i></button>' +
+                '</div>' +
+                '<input type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://..." class="link-url-input mt-2 w-full bg-white/5 rounded-xl p-2.5 outline-none font-medium text-xs text-white border border-white/10 shadow-inner">' +
+                '<div class="link-warn hidden"></div>';
+            const lab = d.querySelector('.link-label-input'), inp = d.querySelector('.link-url-input');
+            lab.value = (label == null ? '' : String(label)); inp.value = (url == null ? '' : String(url));
+            lab.addEventListener('input', () => trackDraftChanges());
+            lab.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); inp.focus(); } });
+            inp.addEventListener('input', () => { trackDraftChanges(); linkRowsDirty(); });
+            inp.addEventListener('keydown', ev => {
+                if (ev.key !== 'Enter') return; ev.preventDefault(); ev.stopPropagation(); if (!inp.value.trim()) return;
+                const nx = d.nextElementSibling; if (nx && nx.classList.contains('url-row')) nx.querySelector('.link-url-input').focus(); else addLinkField('', '', { focus: true });
+            });
+            inp.addEventListener('paste', ev => {
+                const txt = (ev.clipboardData || window.clipboardData) ? (ev.clipboardData || window.clipboardData).getData('text') : '';
+                const toks = parseLinkTokens(txt); if (toks.length < 2) return;
+                ev.preventDefault(); fillLinkRows(toks, d);
+            });
+            d.addEventListener('click', ev => {
+                const b = ev.target.closest('button[data-act]'); if (!b || b.disabled) return;
+                const act = b.dataset.act;
+                if (act === 'up' && d.previousElementSibling) c.insertBefore(d, d.previousElementSibling);
+                else if (act === 'down' && d.nextElementSibling) c.insertBefore(d.nextElementSibling, d);
+                else if (act === 'del') d.remove();
+                refreshLinkRows(); trackDraftChanges();
+            });
+            c.appendChild(d); refreshLinkRows();
+            if (opts && opts.focus) { inp.focus({ preventScroll: true }); try { d.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { d.scrollIntoView(); } }
+            return d;
+        }
+        // Fills links into rows: the given (empty) start row first, then new rows at the end. Skips duplicates already in the list.
+        function fillLinkRows(tokens, startRow) {
+            const c = document.getElementById('links-container'); if (!c) return { added: 0, skipped: 0 };
+            const have = new Set([...c.querySelectorAll('.link-url-input')].map(i => i.value.trim().toLowerCase()).filter(Boolean));
+            let added = 0, skipped = 0, last = null;
+            tokens.forEach(t => {
+                const k = t.toLowerCase(); if (have.has(k)) { skipped++; return; } have.add(k);
+                const nm = linkNameFromHost(linkHostOf(t));
+                let row = null;
+                if (startRow && !startRow.querySelector('.link-url-input').value.trim()) { row = startRow; row.querySelector('.link-url-input').value = t; if (!row.querySelector('.link-label-input').value.trim()) row.querySelector('.link-label-input').value = nm; startRow = null; }
+                else row = addLinkField(nm, t);
+                last = row; added++;
+            });
+            refreshLinkRows(); trackDraftChanges();
+            if (last) { try { last.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} }
+            showToast(added ? ('Added ' + added + (added === 1 ? ' link' : ' links') + (skipped ? ' (' + skipped + ' duplicate skipped)' : '')) : 'Nothing new to add', !added);
+            return { added: added, skipped: skipped };
+        }
+        function toggleLinkPaste() {
+            const box = document.getElementById('links-paste-box'); if (!box) return;
+            box.classList.toggle('hidden'); if (!box.classList.contains('hidden')) { const ta = document.getElementById('links-paste-input'); if (ta) { ta.focus({ preventScroll: true }); try { box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {} } }
+        }
+        function applyLinkPaste() {
+            const ta = document.getElementById('links-paste-input'); if (!ta) return;
+            const toks = parseLinkTokens(ta.value); if (!toks.length) return showToast('No links found in what you pasted', true);
+            const c = document.getElementById('links-container'); const rows = c ? [...c.querySelectorAll('.url-row')] : [];
+            const lastRow = rows[rows.length - 1];
+            const reuse = lastRow && !lastRow.querySelector('.link-url-input').value.trim() && !lastRow.querySelector('.link-label-input').value.trim() ? lastRow : null;
+            fillLinkRows(toks, reuse); ta.value = ''; document.getElementById('links-paste-box').classList.add('hidden');
+        }
+
+        // ===== STATS · Link breakdown (per empire, top models, top websites) =====
+        function renderLinkBreakdown() {
+            const host = document.getElementById('link-breakdown'); if (!host) return;
+            const per = new Map(); customSections.forEach(sec => per.set(sec.id, { sec: sec, models: 0, links: 0, list: [], hosts: new Map() }));
+            const plat = new Map(); let total = 0, profile = 0, withLinks = 0;
+            vaultData.forEach(it => {
+                if (it.bioLink && String(it.bioLink).trim()) profile++;
+                const ls = itemLinkList(it), g = per.get(it.sectionId);
+                if (g) { g.models++; if (ls.length) { g.links += ls.length; g.list.push({ it: it, n: ls.length }); } }
+                if (ls.length) withLinks++; total += ls.length;
+                ls.forEach(l => { const h = linkHostOf(l.url) || 'other'; plat.set(h, (plat.get(h) || 0) + 1); if (g) g.hosts.set(h, (g.hosts.get(h) || 0) + 1); });
+            });
+            if (!total) { host.innerHTML = '<div class="glass-card p-5 sm:p-8 mb-6 border-t-4 border-fuchsia-400 rounded-[30px] font-bold text-sm"><h3 class="text-xl font-black tracking-tight mb-2 text-fuchsia-300 uppercase flex items-center gap-2"><i class="fas fa-link"></i> Link Breakdown</h3><p class="text-xs opacity-60 text-white">No links saved yet. Add some under Secret Strings and they will show up here.</p></div>'; return; }
+            const groups = [...per.values()].sort((a, b) => b.links - a.links || b.models - a.models);
+            const maxLinks = Math.max(1, ...groups.map(g => g.links));
+            let h = '<div class="glass-card p-5 sm:p-8 mb-6 border-t-4 border-fuchsia-400 rounded-[30px] font-bold text-sm">';
+            h += '<h3 class="text-xl font-black tracking-tight mb-1 text-fuchsia-300 uppercase flex items-center gap-2 drop-shadow-sm"><i class="fas fa-link"></i> Link Breakdown</h3>';
+            h += '<p class="text-[10px] uppercase font-black opacity-60 tracking-widest text-white mb-4">' + total + ' links across ' + withLinks + ' ' + (withLinks === 1 ? 'model' : 'models') + (profile ? ' &middot; + ' + profile + ' profile ' + (profile === 1 ? 'link' : 'links') : '') + '</p>';
+            h += '<h4 class="text-[10px] uppercase tracking-widest opacity-70 text-white mb-2">By Empire</h4>';
+            groups.forEach(g => {
+                g.list.sort((a, b) => b.n - a.n);
+                const top = g.list[0], pct = Math.round(g.links / maxLinks * 100);
+                const hosts = [...g.hosts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4);
+                h += '<div class="lb-emp' + (g.links ? '' : ' lb-zero') + '" style="' + loreCardVars(g.sec.id) + '">';
+                h += '<button type="button" class="lb-head" onclick="this.parentElement.classList.toggle(\'open\')"><i class="fas ' + escHtml(g.sec.icon || 'fa-crown') + ' lb-ic"></i><span class="lb-name">' + escHtml(g.sec.name) + '</span><span class="lb-nums"><b>' + g.links + '</b> ' + (g.links === 1 ? 'link' : 'links') + ' &middot; ' + g.models + ' ' + (g.models === 1 ? 'model' : 'models') + '</span><i class="fas fa-chevron-down lb-chev"></i></button>';
+                h += '<div class="lb-bar"><i style="width:' + pct + '%"></i></div>';
+                h += top ? '<div class="lb-top">Most links: <b>' + escHtml(top.it.title || 'Nameless') + '</b> &middot; ' + top.n + (top.n === 1 ? ' link' : ' links') + '</div>' : '<div class="lb-top" style="opacity:.6">No links in this empire yet</div>';
+                if (g.list.length) {
+                    h += '<div class="lb-more">';
+                    g.list.slice(0, 5).forEach(o => { h += '<button type="button" class="lb-model" onclick="openView(' + Number(o.it.id) + ')"><span>' + escHtml(o.it.title || 'Nameless') + '</span><span>' + o.n + (o.n === 1 ? ' link' : ' links') + '</span></button>'; });
+                    if (g.list.length > 5) h += '<div class="lb-top" style="margin-top:8px;opacity:.6">+ ' + (g.list.length - 5) + ' more with links</div>';
+                    if (hosts.length) { h += '<div>'; hosts.forEach(x => { h += '<span class="lb-chip">' + (x[0] === 'other' ? '<i class="fas fa-link"></i>' : linkFavHTML(x[0])) + escHtml(x[0]) + ' &middot; ' + x[1] + '</span>'; }); h += '</div>'; }
+                    h += '</div>';
+                }
+                h += '</div>';
+            });
+            const pl = [...plat.entries()].sort((a, b) => b[1] - a[1]), pmax = pl[0][1];
+            h += '<h4 class="text-[10px] uppercase tracking-widest opacity-70 text-white mt-5 mb-1">By Website</h4>';
+            pl.slice(0, 8).forEach(x => { h += '<div class="lb-plat text-white"><span class="lnk-ico-sm">' + (x[0] === 'other' ? '<i class="fas fa-link"></i>' : linkFavHTML(x[0])) + '</span><span style="min-width:96px;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + escHtml(x[0]) + '</span><span class="lb-pbar"><i style="width:' + Math.round(x[1] / pmax * 100) + '%"></i></span><b>' + x[1] + '</b></div>'; });
+            if (pl.length > 8) {
+                h += '<div id="lb-plat-more" style="display:none">';
+                pl.slice(8).forEach(x => { h += '<div class="lb-plat text-white"><span class="lnk-ico-sm">' + (x[0] === 'other' ? '<i class="fas fa-link"></i>' : linkFavHTML(x[0])) + '</span><span style="min-width:96px;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + escHtml(x[0]) + '</span><span class="lb-pbar"><i style="width:' + Math.round(x[1] / pmax * 100) + '%"></i></span><b>' + x[1] + '</b></div>'; });
+                h += '</div><button type="button" class="mt-2 text-[10px] font-black uppercase tracking-widest text-fuchsia-300" onclick="const m=document.getElementById(\'lb-plat-more\'); const on=m.style.display===\'none\'; m.style.display=on?\'block\':\'none\'; this.textContent=on?\'Show less\':\'Show all ' + pl.length + ' websites\'">Show all ' + pl.length + ' websites</button>';
+            }
+            h += '</div>';
+            host.innerHTML = h;
+        }
+
+        // ===== LINK INBOX · save links fast now, turn them into models later =====
+        const INBOX_KEY = 'v_max_link_inbox';
+        let inboxPickId = null;
+        function loadLinkInbox() { try { const a = JSON.parse(localStorage.getItem(INBOX_KEY) || '[]'); return Array.isArray(a) ? a.filter(x => x && typeof x.url === 'string' && typeof x.id === 'string') : []; } catch (e) { return []; } }
+        function inboxCount() { return loadLinkInbox().length; }
+        function saveLinkInbox(a) { try { localStorage.setItem(INBOX_KEY, JSON.stringify(a)); } catch (e) { showToast('Could not save the Inbox (storage full?)', true); } updateInboxBadge(); }
+        function inboxNewId() { return 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+        function updateInboxBadge() {
+            const n = inboxCount(), show = n > 0 && activeSecurityMode !== 'fake';
+            const d = document.getElementById('inbox-badge-desk'); if (d) { d.textContent = n; d.classList.toggle('hidden', !show); }
+            document.querySelectorAll('.inbox-badge-mob').forEach(b => { b.textContent = n; b.classList.toggle('hidden', !show); });
+        }
+        function inboxAgo(ts) { const s = Math.max(0, (Date.now() - ts) / 1000); if (s < 60) return 'just now'; const m = Math.floor(s / 60); if (m < 60) return m + 'm ago'; const h = Math.floor(m / 60); if (h < 24) return h + 'h ago'; const d = Math.floor(h / 24); return d < 30 ? d + 'd ago' : new Date(ts).toLocaleDateString(); }
+        function mergeLinkInbox(arr) {
+            if (!Array.isArray(arr) || !arr.length) return;
+            const cur = loadLinkInbox(), have = new Set(cur.map(x => x.url.toLowerCase())); let n = 0;
+            arr.forEach(x => { if (!x || typeof x.url !== 'string') return; const tk = parseLinkTokens(x.url); if (tk.length !== 1) return; const u = tk[0]; if (have.has(u.toLowerCase())) return; have.add(u.toLowerCase()); cur.push({ id: inboxNewId(), url: u, ts: Number(x.ts) || Date.now() }); n++; });
+            if (n) saveLinkInbox(cur);
+        }
+        function inboxAddUrls(tokens) {
+            if (activeSecurityMode === 'fake') return showToast('Blocked in boring mode', true);
+            const cur = loadLinkInbox(), have = new Set(cur.map(x => x.url.toLowerCase())); let added = 0, skipped = 0; const now = Date.now();
+            tokens.forEach(t => { const k = t.toLowerCase(); if (have.has(k)) { skipped++; return; } have.add(k); cur.push({ id: inboxNewId(), url: t, ts: now + added }); added++; });
+            if (added) saveLinkInbox(cur);
+            renderLinkInbox();
+            showToast(added ? ('Saved ' + added + (added === 1 ? ' link' : ' links') + ' to Inbox' + (skipped ? ' (' + skipped + ' already there)' : '')) : 'Already in your Inbox', !added);
+        }
+        function inboxSaveTyped() {
+            const ta = _ge('inbox-input'); if (!ta) return;
+            const toks = parseLinkTokens(ta.value); if (!toks.length) return showToast('No links found in what you pasted', true);
+            inboxAddUrls(toks); ta.value = '';
+        }
+        async function inboxPasteClipboard() {
+            try {
+                if (!navigator.clipboard || !navigator.clipboard.readText) throw new Error('no clipboard');
+                const toks = parseLinkTokens(await navigator.clipboard.readText());
+                if (!toks.length) return showToast('No link found on your clipboard', true);
+                inboxAddUrls(toks);
+            } catch (e) { showToast('Could not read the clipboard - paste into the box instead', true); const ta = _ge('inbox-input'); if (ta) ta.focus(); }
+        }
+        function renderLinkInbox() {
+            const list = _ge('inbox-list'); if (!list) return;
+            const items = loadLinkInbox().sort((a, b) => b.ts - a.ts);
+            if (!items.length) { list.innerHTML = '<div class="text-center text-xs opacity-60 py-8 leading-relaxed text-white">Nothing here yet.<br>Copy a link, tap <b>Paste &amp; Save</b>, and sort it out later.</div>'; return; }
+            const owners = new Map();
+            vaultData.forEach(it => {
+                const t = it.title || 'Nameless Tease';
+                (it.urls || []).forEach(u => { const k = String((typeof u === 'string' ? u : (u && u.url)) || '').trim().toLowerCase(); if (k && !owners.has(k)) owners.set(k, t); });
+                const b = String(it.bioLink || '').trim().toLowerCase(); if (b && !owners.has(b)) owners.set(b, t);
+            });
+            list.innerHTML = items.map(x => {
+                const host = linkHostOf(x.url) || 'link', own = owners.get(x.url.trim().toLowerCase());
+                return '<div class="inbox-row" data-id="' + escHtml(x.id) + '">' +
+                    '<div class="flex items-center gap-2"><span class="lnk-ico">' + linkFavHTML(x.url) + '</span>' +
+                    '<div class="min-w-0 flex-1"><a class="inbox-url" href="' + escHtml(safeLinkHref(x.url)) + '" target="_blank" rel="noopener noreferrer">' + escHtml(host) + '</a><div class="inbox-sub">' + escHtml(inboxAgo(x.ts)) + ' &middot; ' + escHtml(x.url) + '</div></div>' +
+                    '<button type="button" class="lnk-mini lnk-del" data-act="del" title="Remove from Inbox" aria-label="Remove from Inbox"><i class="fas fa-trash-alt"></i></button></div>' +
+                    (own ? '<div class="link-warn">Already saved in "' + escHtml(own) + '"</div>' : '') +
+                    '<div class="flex gap-2 mt-2"><button type="button" class="inbox-btn primary" data-act="new">New model</button><button type="button" class="inbox-btn" data-act="existing">Add to existing</button></div></div>';
+            }).join('');
+        }
+        function wireLinkInbox() {
+            if (window._inboxWired) return; window._inboxWired = true;
+            _ge('inbox-list').addEventListener('click', ev => {
+                const b = ev.target.closest('button[data-act]'); if (!b) return; const row = b.closest('[data-id]'); if (!row) return;
+                const id = row.dataset.id, act = b.dataset.act;
+                if (act === 'del') { saveLinkInbox(loadLinkInbox().filter(x => x.id !== id)); renderLinkInbox(); }
+                else if (act === 'new') inboxNewModel(id);
+                else if (act === 'existing') inboxPickOpen(id);
+            });
+            _ge('inbox-pick-list').addEventListener('click', ev => { const b = ev.target.closest('button[data-item]'); if (b) inboxAttach(inboxPickId, Number(b.dataset.item)); });
+            const ta = _ge('inbox-input'); ta.addEventListener('paste', () => setTimeout(() => { if (parseLinkTokens(ta.value).length) inboxSaveTyped(); }, 0));
+        }
+        function openLinkInbox() {
+            if (activeSecurityMode === 'fake') return showToast('Blocked in boring mode', true);
+            wireLinkInbox(); inboxPickBack(); renderLinkInbox();
+            const m = _ge('link-inbox-modal'); m.classList.remove('hidden'); m.style.display = 'flex';
+        }
+        function closeLinkInbox() { const m = _ge('link-inbox-modal'); if (!m) return; m.classList.add('hidden'); m.style.display = 'none'; }
+        function inboxNewModel(id) {
+            if (activeSecurityMode === 'fake') return showToast('Blocked in boring mode', true);
+            const x = loadLinkInbox().find(v => v.id === id); if (!x) return;
+            closeLinkInbox(); openModal();
+            const c = _ge('links-container'); if (!c) return;
+            let row = c.querySelector('.url-row'); if (!row || row.querySelector('.link-url-input').value.trim()) row = addLinkField();
+            row.querySelector('.link-url-input').value = x.url;
+            const lab = row.querySelector('.link-label-input'); if (!lab.value.trim()) lab.value = linkNameFromHost(linkHostOf(x.url));
+            refreshLinkRows(); trackDraftChanges();
+            const ti = _ge('title-input'); if (ti) { try { ti.focus({ preventScroll: true }); } catch (e) {} }
+            showToast('Link added. Give your new model a name!');
+        }
+        function inboxPickOpen(id) {
+            const x = loadLinkInbox().find(v => v.id === id); if (!x) return;
+            inboxPickId = id; _ge('inbox-pick-link').textContent = x.url; _ge('inbox-pick-search').value = '';
+            _ge('inbox-main').style.display = 'none'; _ge('inbox-pick').style.display = 'flex'; inboxPickRender();
+        }
+        function inboxPickBack() { inboxPickId = null; const m = _ge('inbox-main'), p = _ge('inbox-pick'); if (m) m.style.display = 'flex'; if (p) p.style.display = 'none'; }
+        function inboxPickRender() {
+            const q = (_ge('inbox-pick-search').value || '').trim().toLowerCase();
+            const secName = sid => { const sc = customSections.find(z => z.id === sid); return sc ? sc.name : ''; };
+            let arr = vaultData.filter(it => !q || String(it.title || '').toLowerCase().includes(q) || (it.categories || []).some(c => String(c).toLowerCase().includes(q)));
+            arr.sort((a, b) => (b.timestamp || b.id) - (a.timestamp || a.id));
+            const total = arr.length; arr = arr.slice(0, 40);
+            _ge('inbox-pick-list').innerHTML = arr.length
+                ? arr.map(it => '<button type="button" class="lb-model" data-item="' + Number(it.id) + '"><span>' + escHtml(it.title || 'Nameless Tease') + '</span><span>' + escHtml(secName(it.sectionId)) + ' &middot; ' + itemLinkList(it).length + '</span></button>').join('') + (total > 40 ? '<div class="inbox-sub mt-2 text-center">Showing 40 of ' + total + ' - search to narrow it down</div>' : '')
+                : '<div class="text-center text-xs opacity-60 py-6 text-white">No model found</div>';
+        }
+        function inboxAttach(inboxId, itemId) {
+            if (activeSecurityMode === 'fake') return showToast('Blocked in boring mode', true);
+            const entry = loadLinkInbox().find(x => x.id === inboxId), item = vaultData.find(x => x.id === itemId); if (!entry || !item) return;
+            if (!Array.isArray(item.urls)) item.urls = [];
+            const key = entry.url.trim().toLowerCase();
+            const exists = item.urls.some(u => String((typeof u === 'string' ? u : (u && u.url)) || '').trim().toLowerCase() === key) || String(item.bioLink || '').trim().toLowerCase() === key;
+            if (!exists) {
+                item.urls.push({ label: linkNameFromHost(linkHostOf(entry.url)), url: entry.url });
+                db.transaction(STORE_NAME, 'readwrite').objectStore(STORE_NAME).put(item);
+                try { logActivity('Updated', item.title || 'Nameless Tease', 'Added link: ' + entry.url); } catch (e) {}
+                try { render(); updateStats(); } catch (e) {}
+            }
+            saveLinkInbox(loadLinkInbox().filter(x => x.id !== inboxId));
+            inboxPickBack(); renderLinkInbox();
+            showToast(exists ? 'That link was already on this model - removed from Inbox' : 'Added to "' + escHtml(item.title || 'Nameless Tease') + '"');
+        }
+        // After a model is saved, any Inbox link that is now part of it is done - drop it from the Inbox.
+        function inboxPrune(saved) {
+            const cur = loadLinkInbox(); if (!cur.length || !saved) return;
+            const have = new Set((saved.urls || []).map(u => String((typeof u === 'string' ? u : (u && u.url)) || '').trim().toLowerCase()));
+            if (saved.bioLink) have.add(String(saved.bioLink).trim().toLowerCase());
+            const keep = cur.filter(x => !have.has(x.url.trim().toLowerCase()));
+            if (keep.length !== cur.length) saveLinkInbox(keep);
+        }
+        updateInboxBadge();
         
         async function saveEntry() { 
+            const again = !!window._saveAndAddAnother; window._saveAndAddAnother = false; window._saveBtnId = again ? 'save-another-btn' : null;
             if(activeSecurityMode === 'fake') return showToast("Saving is blocked in boring mode", true);
             const t = document.getElementById('title-input').value.trim(); if(!t) return showToast("Give them a name first!", true); 
             const isDuplicateName = vaultData.some(i => i.id !== editId && i.title && i.title.toLowerCase() === t.toLowerCase());
@@ -5702,7 +6191,7 @@
             }
             if (duplicateFound) { const proceed = window.confirm(`ডুপ্লিকেট লিংক পাওয়া গেছে!\n\nলিংকটি:\n"${duplicateFound.url}"\n\nইতিমধ্যেই "${duplicateFound.title}" এ সেভ করা আছে।\n\nআপনি কি নিশ্চিত যে আপনি এই একই লিংক আবার সেভ করতে চান?`); if (!proceed) return; }
 
-            const btn = document.querySelector('#modal button:last-child'); const oTxt = btn.innerText; btn.innerText = "Locking in..."; btn.disabled = true; 
+            const btn = document.getElementById(window._saveBtnId || 'save-entry-btn') || document.querySelector('#modal button:last-child'); const oTxt = btn.innerText; btn.innerText = "Locking in..."; btn.disabled = true; 
             
             let secId = document.getElementById('section-input').value; 
             let tagStr = document.getElementById('category-input').value.trim(); let cats = tagStr.split(',').map(x => x.replace('#','').trim()).filter(Boolean); if (cats.length === 0) cats = ['Unsorted']; 
@@ -5735,7 +6224,7 @@
             let championships = 0; let matchesWon = 0;
             if (isEditAction) { const oldData = vaultData.find(x=>x.id===editId); championships = oldData?.championships || 0; matchesWon = oldData?.matchesWon || 0; }
 
-            const e = { id: editId || Date.now(), timestamp: editId ? (vaultData.find(x=>x.id===editId)?.timestamp || Date.now()) : Date.now(), title: t, sectionId: secId, categories: cats, bioLink: bio, urls: links, rarity: document.getElementById('art-rarity').value.trim(), isFavorite: editId ? vaultData.find(x=>x.id===editId)?.isFavorite : false, isPinned: editId ? (vaultData.find(x=>x.id===editId)?.isPinned || false) : false, img: coverImg, gallery: finalGallery, imgPos: { x: currentImgPosition.x, y: currentImgPosition.y }, imgScale: currentImgScale || 1, mentions: mentionsList, championships: championships, matchesWon: matchesWon, updatedAt: Date.now() }; 
+            const e = { id: editId || Date.now(), timestamp: editId ? (vaultData.find(x=>x.id===editId)?.timestamp || Date.now()) : Date.now(), title: t, sectionId: secId, categories: cats, bioLink: bio, urls: links, rarity: document.getElementById('art-rarity').value.trim(), status: normStatus(document.getElementById('status-input').value), isFavorite: editId ? vaultData.find(x=>x.id===editId)?.isFavorite : false, isPinned: editId ? (vaultData.find(x=>x.id===editId)?.isPinned || false) : false, img: coverImg, gallery: finalGallery, imgPos: { x: currentImgPosition.x, y: currentImgPosition.y }, imgScale: currentImgScale || 1, mentions: mentionsList, championships: championships, matchesWon: matchesWon, updatedAt: Date.now() }; 
             
             const tx = db.transaction(STORE_NAME, "readwrite"); const store = tx.objectStore(STORE_NAME); store.put(e); 
 
@@ -5754,8 +6243,9 @@
 
             tx.oncomplete = () => { 
                 if (editId && blobUrlMap.has(editId)) revokeMappedUrl(editId);
+                try { inboxPrune(e); } catch (pe) {}
                 logActivity(isEditAction ? "Updated" : "Added", actionTitle, changeDetails);
-                showToast(editId ? "Updated & Linked" : "Saved & Locked"); clearDraftStorage(); closeModal(); refreshData(); btn.innerText = oTxt; btn.disabled = false; 
+                showToast(editId ? "Updated & Linked" : "Saved & Locked"); clearDraftStorage(); if (again && !isEditAction) { const keepSec = secId, keepSt = document.getElementById('status-input').value; resetNewEntryForm(); document.getElementById('section-input').value = keepSec; setStatusValue(keepSt); clearDraftStorage(); setTimeout(() => document.getElementById('title-input').focus(), 30); } else { closeModal(); clearDraftStorage(); } refreshData(); btn.innerText = oTxt; btn.disabled = false; 
             }; 
             tx.onerror = () => { showToast("Error locking in", true); btn.innerText = oTxt; btn.disabled = false; }; 
         }
@@ -5764,7 +6254,8 @@
             if(activeSecurityMode === 'fake') return showToast("Blocked in boring mode", true); 
             if(skip || window.confirm("Discard this tease?")) { 
                 const i = vaultData.find(x => x.id === id); const titleToLog = i ? (i.title || "Nameless Tease") : "Unknown";
-                db.transaction(STORE_NAME, "readwrite").objectStore(STORE_NAME).delete(id).onsuccess = () => { revokeMappedUrl(id); removeItemsFromBoards([id]); logActivity("Discarded", titleToLog, "Data permanently deleted"); showToast("Discarded"); refreshData(); }; 
+                trashMove([id]).then(recs => { afterTrash(recs); logActivity("Discarded", titleToLog, "Moved to Recycle Bin"); refreshData(); showUndoToast("Moved to Recycle Bin", () => trashRestoreMany([id])); })
+                    .catch(err => { console.error(err); showToast("Could not discard (nothing was deleted)", true); });
             } 
         }
         
@@ -5775,7 +6266,7 @@
             
             document.getElementById('modal-title').innerText = "Edit Temptation"; document.getElementById('title-input').value = i.title || ''; document.getElementById('section-input').value = i.sectionId || activeSectionId; document.getElementById('category-input').value = i.categories ? i.categories.join(', ') : ''; 
             currentMentionsArray = i.mentions ? [...i.mentions] : []; renderMentionPills();
-            document.getElementById('bio-input').value = i.bioLink || ''; document.getElementById('art-rarity').value = i.rarity || '';
+            document.getElementById('bio-input').value = i.bioLink || ''; document.getElementById('art-rarity').value = i.rarity || ''; setStatusValue(i.status || '');
             const lc = document.getElementById('links-container'); lc.innerHTML = ''; if(i.urls && i.urls.length > 0) { i.urls.forEach(u => addLinkField(typeof u === 'string' ? '' : u.label, typeof u === 'string' ? u : u.url)); } else addLinkField();
             renderPreview(); openModal(); 
         }
@@ -5797,29 +6288,26 @@
         function openModal() { 
             if(activeSecurityMode === 'fake') return showToast("Blocked in boring mode", true); 
             const m = document.getElementById('modal'); m.classList.remove('hidden'); m.style.display = 'flex'; setTimeout(() => m.classList.add('opacity-100'), 10);
-            if(!editId) { 
-                document.getElementById('title-input').value = ""; document.getElementById('category-input').value = ""; document.getElementById('bio-input').value = ""; document.getElementById('art-rarity').value = ""; document.getElementById('mentions-input-fancy').value = "";
-                currentMentionsArray = []; renderMentionPills(); document.getElementById('section-input').value = activeSectionId; document.getElementById('links-container').innerHTML = ''; addLinkField(); 
-                currentBlobs = []; draftPreviewIndex = 0; currentImgPosition = {x:50,y:50}; currentImgScale = 1; renderPreview(); 
-            } 
+            if(!editId) resetNewEntryForm(); 
+            applyQuickMode(); 
         }
         
         function closeModal() { 
             const m = document.getElementById('modal'); editId = null; currentBlobs = []; draftPreviewIndex = 0; currentImgPosition = {x:50,y:50}; currentImgScale = 1; 
             document.getElementById('modal-title').innerText = "New Temptation"; document.getElementById('title-input').value = ""; document.getElementById('category-input').value = ""; 
             currentMentionsArray = []; renderMentionPills(); document.getElementById('mentions-input-fancy').value = ""; document.getElementById('bio-input').value = ""; document.getElementById('art-rarity').value = ""; document.getElementById('links-container').innerHTML = ''; document.getElementById('image-input').value = ""; if(document.getElementById('add-more-input')) document.getElementById('add-more-input').value = "";
-            renderPreview(); m.classList.add('hidden'); m.style.display = ''; 
+            setStatusValue(''); renderPreview(); m.classList.add('hidden'); m.style.display = ''; 
         }
         
         let storageChartInst = null; let evolutionChartInst = null;
 
         async function updateStats() { 
-            let total = vaultData.length, favs = 0, totalPics = 0; const secMap = {}; 
-            vaultData.forEach(i => { if(i.isFavorite) favs++; secMap[i.sectionId] = (secMap[i.sectionId] || 0) + 1; if(i.gallery && i.gallery.length) { totalPics += i.gallery.length; } else if (i.img) { totalPics += 1; } }); 
+            let total = vaultData.length, favs = 0, totalPics = 0, totalLinks = 0; const secMap = {}; 
+            vaultData.forEach(i => { totalLinks += itemLinkList(i).length; if(i.isFavorite) favs++; secMap[i.sectionId] = (secMap[i.sectionId] || 0) + 1; if(i.gallery && i.gallery.length) { totalPics += i.gallery.length; } else if (i.img) { totalPics += 1; } }); 
             
-            let html = ` <div class="grid grid-cols-3 gap-3 mb-6"> <div class="bg-rose-500/20 text-rose-300 border border-rose-500/30 p-4 rounded-[24px] flex flex-col items-center shadow-inner text-center"> <span class="text-2xl sm:text-3xl font-black drop-shadow-md">${total}</span> <span class="text-[9px] sm:text-[10px] uppercase font-bold mt-1 text-white opacity-80">Total Teases</span> </div> <div class="bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 p-4 rounded-[24px] flex flex-col items-center shadow-inner text-center"> <span class="text-2xl sm:text-3xl font-black drop-shadow-md">${totalPics}</span> <span class="text-[9px] sm:text-[10px] uppercase font-bold mt-1 text-white opacity-80">Total Pics</span> </div> <div class="bg-red-500/20 text-red-300 border border-red-500/30 p-4 rounded-[24px] flex flex-col items-center shadow-inner text-center"> <span class="text-2xl sm:text-3xl font-black drop-shadow-md">${favs}</span> <span class="text-[9px] sm:text-[10px] uppercase font-bold mt-1 text-white opacity-80">Adored</span> </div> </div> <h4 class="text-xs uppercase opacity-70 mb-4 border-b border-white/20 pb-2 text-white">Realm Density</h4> `; 
+            let html = ` <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6"> <div class="bg-rose-500/20 text-rose-300 border border-rose-500/30 p-4 rounded-[24px] flex flex-col items-center shadow-inner text-center"> <span class="text-2xl sm:text-3xl font-black drop-shadow-md">${total}</span> <span class="text-[9px] sm:text-[10px] uppercase font-bold mt-1 text-white opacity-80">Total Teases</span> </div> <div class="bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 p-4 rounded-[24px] flex flex-col items-center shadow-inner text-center"> <span class="text-2xl sm:text-3xl font-black drop-shadow-md">${totalPics}</span> <span class="text-[9px] sm:text-[10px] uppercase font-bold mt-1 text-white opacity-80">Total Pics</span> </div> <div class="bg-red-500/20 text-red-300 border border-red-500/30 p-4 rounded-[24px] flex flex-col items-center shadow-inner text-center"> <span class="text-2xl sm:text-3xl font-black drop-shadow-md">${favs}</span> <span class="text-[9px] sm:text-[10px] uppercase font-bold mt-1 text-white opacity-80">Adored</span> </div> <div class="bg-violet-500/20 text-violet-300 border border-violet-500/30 p-4 rounded-[24px] flex flex-col items-center shadow-inner text-center"> <span class="text-2xl sm:text-3xl font-black drop-shadow-md">${totalLinks}</span> <span class="text-[9px] sm:text-[10px] uppercase font-bold mt-1 text-white opacity-80">Total Links</span> </div> </div> <h4 class="text-xs uppercase opacity-70 mb-4 border-b border-white/20 pb-2 text-white">Realm Density</h4> `; 
             customSections.forEach(sec => { html += `<div onclick="switchSection('${sec.id}')" class="flex justify-between items-center py-3.5 border-b border-white/10 cursor-pointer hover:bg-white/10 transition-colors rounded-xl px-3 mb-1"> <span class="opacity-90 font-black text-sm text-white"><i class="fas ${sec.icon} text-cyan-300 text-xs mr-3 drop-shadow-sm"></i>${sec.name}</span> <span class="bg-white/10 border border-white/20 px-3 py-1 rounded-full text-xs text-white shadow-sm">${secMap[sec.id] || 0}</span> </div>`; }); 
-            document.getElementById('category-stats').innerHTML = html; try { renderTimelineRiver(); } catch (riverErr) { console.error(riverErr); } 
+            document.getElementById('category-stats').innerHTML = html; try { injectNeedsTile(); } catch (ntErr) { console.error(ntErr); } try { injectStatusStats(); } catch (stErr) { console.error(stErr); } try { renderLinkBreakdown(); } catch (lbErr) { console.error(lbErr); } try { renderTimelineRiver(); } catch (riverErr) { console.error(riverErr); } 
 
             if(window.Chart) {
                 let sortedVault = [...vaultData].sort((a,b) => (a.timestamp||a.id) - (b.timestamp||b.id)); let labelsMap = new Map(); let cumSum = 0;
@@ -5993,7 +6481,7 @@
                 vaultOut.push(cloned);
                 if (idx % 25 === 0) await new Promise(r => setTimeout(r, 0));
             }
-            const headerBytes = new TextEncoder().encode(JSON.stringify({ v: 1, sectionsConfig: customSections, boards: loadBoards(), codex: codexLoad(), imageSizes, vault: vaultOut }));
+            const headerBytes = new TextEncoder().encode(JSON.stringify({ v: 1, sectionsConfig: customSections, boards: loadBoards(), codex: codexLoad(), linkInbox: loadLinkInbox(), imageSizes, vault: vaultOut }));
             const lenBytes = new Uint8Array(4); new DataView(lenBytes.buffer).setUint32(0, headerBytes.byteLength, true);
             const magicBytes = new TextEncoder().encode(BACKUP_MAGIC);
             return new Blob([magicBytes, lenBytes, headerBytes, ...imageParts], { type: 'application/octet-stream' });
@@ -6023,7 +6511,7 @@
                 delete out.posterRef;
                 return out;
             });
-            return { sectionsConfig: header.sectionsConfig || [], boards: header.boards || [], codex: header.codex || null, vault };
+            return { sectionsConfig: header.sectionsConfig || [], boards: header.boards || [], codex: header.codex || null, linkInbox: header.linkInbox || [], vault };
         }
 
         async function backupToCloud() { if(activeSecurityMode === 'fake') return showToast("Cloud push blocked in boring mode", true); const u = auth.currentUser; if(!u || vaultData.length === 0) return showToast("Nothing to package...", true); showToast("Packaging desires..."); try { const blob = await buildBackupBlob(vaultData); await storage.ref('vault_max_backups/' + u.uid + '/data.json').put(blob); setAchievementFlag('everCloudSynced'); markBackupHappened(); renderNewsTicker(); showToast("Cloud Fantasies Synced! ☁️💋"); } catch (err) { showToast("Upload failure: " + err.message, true); } }
@@ -6101,16 +6589,147 @@
             showToast(multiPart ? `All ${total} parts saved. To restore, pick all of them together in Import.` : "Export ready!");
         }
 
-        async function importData(e, btn) {
+        // ===== SECURE TRANSFER: passphrase-encrypted backup + direct WebRTC send =====
+const SEC_MAGIC = 'FDENC1', SEC_CH = 4 * 1024 * 1024;
+let secPC = null, secDC = null, secPayload = null, secGot = [], secSize = 0, secBytes = 0;
+const secEl = id => document.getElementById(id);
+function secLog(t) { const l = secEl('sec-log'); if (l) l.textContent = t; }
+function secOK() { if (!(window.crypto && crypto.subtle)) { showToast('Encryption needs https or localhost', true); return false; } return true; }
+function secPass() { const p = (secEl('sec-pass') || {}).value || ''; if (p.length < 6) { showToast('Passphrase: at least 6 characters', true); return ''; } return p; }
+async function secKey(pass, salt) { const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']); return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 250000, hash: 'SHA-256' }, km, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); }
+function secIv(pre, i) { const iv = new Uint8Array(12); iv.set(pre, 0); new DataView(iv.buffer).setUint32(8, i); return iv; }
+async function secEncrypt(blob, pass) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), pre = crypto.getRandomValues(new Uint8Array(4)), key = await secKey(pass, salt);
+  const parts = [new TextEncoder().encode(SEC_MAGIC), salt, pre], n = Math.max(1, Math.ceil(blob.size / SEC_CH));
+  for (let i = 0; i < n; i++) {
+    const pt = await blob.slice(i * SEC_CH, (i + 1) * SEC_CH).arrayBuffer();
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: secIv(pre, i), additionalData: new Uint8Array([i === n - 1 ? 1 : 0]) }, key, pt));
+    const len = new Uint8Array(4); new DataView(len.buffer).setUint32(0, ct.length); parts.push(len, ct);
+  }
+  return new Blob(parts, { type: 'application/octet-stream' });
+}
+async function secIsEnc(b) { try { return new TextDecoder().decode(new Uint8Array(await b.slice(0, 6).arrayBuffer())) === SEC_MAGIC; } catch (e) { return false; } }
+async function secDecrypt(blob, pass) {
+  const h = new Uint8Array(await blob.slice(0, 26).arrayBuffer()), key = await secKey(pass, h.slice(6, 22)), pre = h.slice(22, 26);
+  let pos = 26, i = 0; const out = [];
+  while (pos < blob.size) {
+    const len = new DataView(await blob.slice(pos, pos + 4).arrayBuffer()).getUint32(0);
+    const ct = await blob.slice(pos + 4, pos + 4 + len).arrayBuffer(), last = pos + 4 + len >= blob.size;
+    out.push(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: secIv(pre, i++), additionalData: new Uint8Array([last ? 1 : 0]) }, key, ct));
+    pos += 4 + len;
+  }
+  return new Blob(out);
+}
+// Used by importData: decrypts .fdenc files transparently; returns null if cancelled / wrong passphrase.
+async function secMaybeDecrypt(file) {
+  if (!(await secIsEnc(file))) return file;
+  if (!secOK()) return null;
+  const pw = prompt('Passphrase for this encrypted backup:'); if (!pw) return null;
+  try { return new File([await secDecrypt(file, pw)], (file.name || 'backup').replace(/\.fdenc$/i, '') || 'backup.fdvault'); }
+  catch (e) { showToast('Wrong passphrase or damaged file', true); return null; }
+}
+async function secExport() {
+  if (!secOK()) return; const pw = secPass(); if (!pw) return;
+  try {
+    secLog('Packing & encrypting...');
+    const blob = await secEncrypt(await buildBackupBlob(vaultData), pw), name = 'vault_' + Date.now() + '.fdenc', url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = name; a.style.display = 'none'; document.body.appendChild(a);
+    try { a.click(); } catch (e) {} a.remove();
+    try { showManualDownloadLink(url, name, 'Encrypted backup ready — tap to save'); } catch (e) {}
+    secLog('Encrypted backup: ' + name);
+  } catch (e) { console.error(e); secLog('Failed to create encrypted backup'); }
+}
+async function secPack(o) {
+  const s = JSON.stringify(o);
+  if (window.CompressionStream) { const b = new Uint8Array(await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()); let bin = ''; b.forEach(x => bin += String.fromCharCode(x)); return 'z' + btoa(bin); }
+  return 'r' + btoa(unescape(encodeURIComponent(s)));
+}
+async function secUnpack(t) {
+  t = (t || '').trim();
+  if (t[0] === 'z') { const u = Uint8Array.from(atob(t.slice(1)), c => c.charCodeAt(0)); return JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()); }
+  return JSON.parse(decodeURIComponent(escape(atob(t.slice(1)))));
+}
+function secMkPC() {
+  if (secPC) try { secPC.close(); } catch (e) {}
+  secPC = new RTCPeerConnection({ iceServers: secEl('sec-stun').checked ? [{ urls: 'stun:stun.l.google.com:19302' }] : [] });
+  secPC.onconnectionstatechange = () => secLog('Connection: ' + secPC.connectionState);
+  return secPC;
+}
+function secGather(pc) { return new Promise(r => { if (pc.iceGatheringState === 'complete') return r(); pc.onicegatheringstatechange = () => { if (pc.iceGatheringState === 'complete') r(); }; setTimeout(r, 4000); }); }
+async function secSendStart() {
+  if (!secOK()) return; const pw = secPass(); if (!pw) return;
+  try {
+    secLog('Packing & encrypting...'); secPayload = await secEncrypt(await buildBackupBlob(vaultData), pw);
+    const pc = secMkPC(); secDC = pc.createDataChannel('v'); secDC.onopen = secPush;
+    await pc.setLocalDescription(await pc.createOffer()); await secGather(pc);
+    secEl('sec-out').value = await secPack(pc.localDescription);
+    secLog('1) Copy this code to the receiver. 2) Paste their reply code in the box above, then tap "Connect".');
+  } catch (e) { console.error(e); secLog('Could not start sending'); }
+}
+async function secSendConnect() { try { await secPC.setRemoteDescription(await secUnpack(secEl('sec-in').value)); secLog('Connecting...'); } catch (e) { secLog('Invalid reply code'); } }
+async function secPush() {
+  const dc = secDC, b = secPayload, CH = 16384; dc.bufferedAmountLowThreshold = 1 << 20;
+  dc.send(JSON.stringify({ t: 'meta', size: b.size }));
+  for (let o = 0, k = 0; o < b.size; o += CH, k++) {
+    if (dc.bufferedAmount > (4 << 20)) await new Promise(r => dc.addEventListener('bufferedamountlow', r, { once: true }));
+    dc.send(await b.slice(o, o + CH).arrayBuffer()); if (!(k & 63)) secLog('Sending ' + Math.round(o * 100 / b.size) + '%');
+  }
+  dc.send(JSON.stringify({ t: 'end' })); secLog('Sent ✔ — the receiver is importing now.');
+}
+async function secRecvStart() {
+  if (!secOK()) return; if (!secPass()) return;
+  try {
+    const pc = secMkPC(); secGot = []; secSize = 0; secBytes = 0;
+    pc.ondatachannel = e => {
+      const dc = e.channel; dc.binaryType = 'arraybuffer';
+      dc.onmessage = m => {
+        if (typeof m.data === 'string') { const j = JSON.parse(m.data); if (j.t === 'meta') secSize = j.size; else if (j.t === 'end') secFinish(); }
+        else { secGot.push(m.data); secBytes += m.data.byteLength; secLog('Receiving ' + Math.round(secBytes * 100 / (secSize || 1)) + '%'); }
+      };
+    };
+    await pc.setRemoteDescription(await secUnpack(secEl('sec-in').value)); await pc.setLocalDescription(await pc.createAnswer()); await secGather(pc);
+    secEl('sec-out').value = await secPack(pc.localDescription); secLog('Copy this reply code back to the sender.');
+  } catch (e) { console.error(e); secLog('Invalid sender code'); }
+}
+async function secFinish() {
+  try {
+    const f = new File([await secDecrypt(new Blob(secGot), secPass())], 'transfer.fdvault');
+    await processImportedJSON((await isBackupContainer(f)) ? await parseBackupContainer(f) : JSON.parse(await f.text())); secLog('Imported ✔');
+  } catch (e) { console.error(e); secLog('Failed: wrong passphrase or damaged data'); }
+}
+function secOpen() {
+  if (activeSecurityMode === 'fake') return showToast('Blocked in boring mode', true);
+  let m = secEl('sec-modal'); if (m) { m.style.display = 'flex'; return; }
+  m = document.createElement('div'); m.id = 'sec-modal';
+  m.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;padding:12px';
+  const f = 'width:100%;box-sizing:border-box;background:rgba(0,0,0,.4);color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:10px;font-size:12px;margin-top:6px';
+  const b = 'padding:10px;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.2);font-weight:800;font-size:11px;flex:1;min-width:120px';
+  m.innerHTML = `<div style="background:#14141c;color:#fff;border-radius:20px;padding:18px;width:100%;max-width:460px;max-height:92vh;overflow:auto;font-family:sans-serif">
+  <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">🔐 Secure Transfer</b><button onclick="secEl('sec-modal').style.display='none'" style="${b};flex:0;min-width:0">✕</button></div>
+  <input id="sec-pass" type="password" placeholder="Passphrase (same on both devices, 6+ chars)" autocomplete="off" style="${f}">
+  <div style="font-size:11px;opacity:.6;margin:8px 0 4px">File backup (AES-256, import it with the normal Import button)</div>
+  <button onclick="secExport()" style="${b};width:100%">Save encrypted backup</button>
+  <div style="font-size:11px;opacity:.6;margin:12px 0 4px">Direct transfer over Wi-Fi (no server)</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button onclick="secSendStart()" style="${b}">Send from this device</button><button onclick="secRecvStart()" style="${b}">Receive on this device</button></div>
+  <label style="font-size:11px;display:block;margin-top:8px"><input id="sec-stun" type="checkbox"> Different networks (uses a Google STUN server)</label>
+  <textarea id="sec-in" rows="3" placeholder="Paste the other device's code here" style="${f}"></textarea>
+  <button onclick="secSendConnect()" style="${b};width:100%;margin-top:6px">Connect (sender, after pasting reply)</button>
+  <textarea id="sec-out" rows="3" readonly placeholder="Your code appears here" onclick="this.select()" style="${f}"></textarea>
+  <button onclick="navigator.clipboard&&navigator.clipboard.writeText(secEl('sec-out').value).then(()=>showToast('Code copied'))" style="${b};width:100%;margin-top:6px">Copy code</button>
+  <div id="sec-log" style="font-size:11px;margin-top:10px;opacity:.85;min-height:14px"></div></div>`;
+  document.body.appendChild(m);
+}
+
+async function importData(e, btn) {
             if(activeSecurityMode === 'fake') return showToast("Import blocked in boring mode", true);
             const files = Array.from(e.target.files || []); if(files.length === 0) return;
             // Multi-part backups: parts hold different items, so importing them one after
             // another (in any order) rebuilds the whole vault; processImportedJSON merges by id.
             for (let i = 0; i < files.length; i++) {
-                const file = files[i];
+                let file = files[i];
                 try {
                     if (files.length > 1) showToast(`Importing file ${i + 1} of ${files.length}...`);
-                    let data;
+                    file = await secMaybeDecrypt(file); if (!file) continue; let data;
                     if (await isBackupContainer(file)) { if (files.length === 1) showToast("Unpacking full backup..."); data = await parseBackupContainer(file); }
                     else { data = JSON.parse(await file.text()); }
                     await processImportedJSON(data);
@@ -6180,6 +6799,7 @@
             if(importedSections.length > 0) { importedSections.forEach(sec => { if(!customSections.find(s => s.id === sec.id)) customSections.push(sec); }); saveSectionsConfig(); }
             mergeImportedBoards(data.boards);
             try { if (data.codex) codexMerge(data.codex); } catch (e) { console.error('Codex import failed', e); }
+            try { mergeLinkInbox(data.linkInbox); } catch (e) { console.error('Inbox import failed', e); }
 
             let importedCount = 0; let processedItems = [];
             for(let idx = 0; idx < importedVault.length; idx++) {
@@ -6227,7 +6847,7 @@
         function clearAllData() {
             if(activeSecurityMode === 'fake') return showToast("Action blocked", true);
             if(!window.confirm("BURN EVERYTHING? This cannot be undone.")) return;
-            const tx = db.transaction(STORE_NAME, "readwrite"); tx.objectStore(STORE_NAME).clear();
+            const tx = db.transaction([STORE_NAME, TRASH_STORE], "readwrite"); tx.objectStore(STORE_NAME).clear(); tx.objectStore(TRASH_STORE).clear();
             tx.oncomplete = () => {
                 blobUrlMap.forEach(u => { if (typeof u === 'string' && u.startsWith('blob:')) URL.revokeObjectURL(u); }); blobUrlMap.clear();
                 vaultData = []; customSections = [{ id: 'sec_general', name: 'General', icon: 'fa-layer-group', isLegendary: false }]; activeSectionId = customSections[0].id; saveSectionsConfig();
@@ -6949,6 +7569,356 @@
             } catch (e) { console.error(e); showToast("PDF Export failed", true); }
             finally { window._secPdfBusy = false; if (btn) { btn.disabled = false; btn.innerHTML = oldHtml; } }
         }
+
+        // ===== RECYCLE BIN + UNDO (Feature 1) =====
+        // Discarded models move to a second IndexedDB store ("trash") for 30 days. The vault never sees them, so stats/search are untouched.
+        // The bin is deliberately NOT part of backup files.
+        const TRASH_DAYS = 30;
+        let trashUrls = [];
+        function trashMove(ids) {
+            return new Promise((resolve, reject) => {
+                const now = Date.now(), boards = loadBoards(), recs = [];
+                ids.forEach(id => { const item = vaultData.find(x => x.id === id); if (item) recs.push({ id, deletedAt: now, expiresAt: now + TRASH_DAYS * 86400000, item, boardIds: boards.filter(b => b.itemIds.includes(id)).map(b => b.id) }); });
+                if (!recs.length) return resolve([]);
+                const tx = db.transaction([STORE_NAME, TRASH_STORE], 'readwrite'), tr = tx.objectStore(TRASH_STORE), st = tx.objectStore(STORE_NAME);
+                recs.forEach(r => { tr.put(r); st.delete(r.id); });
+                tx.oncomplete = () => resolve(recs); tx.onerror = tx.onabort = () => reject(tx.error || new Error('trash transaction failed'));
+            });
+        }
+        function afterTrash(recs) { const ids = recs.map(r => r.id); ids.forEach(revokeMappedUrl); removeItemsFromBoards(ids); }
+        function showUndoToast(msg, onUndo, ms = 6000) {
+            const c = document.getElementById('toast-container'); if (!c) return;
+            const t = document.createElement('div'); t.className = 'toast toast-undo'; const s = document.createElement('span'); s.textContent = msg;
+            const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Undo'; const tm = setTimeout(() => t.remove(), ms);
+            b.onclick = () => { clearTimeout(tm); t.remove(); onUndo(); }; t.appendChild(s); t.appendChild(b); c.appendChild(t);
+        }
+        function bulkDeleteToTrash(ids) {
+            if (!window.confirm(`Discard these ${ids.length} toys?`)) return;
+            trashMove(ids).then(recs => {
+                afterTrash(recs); logActivity("Bulk Discarded", `${recs.length} items moved to Recycle Bin`); clearBulkSelection(); refreshData();
+                showUndoToast(`Discarded ${recs.length} toys`, () => trashRestoreMany(recs.map(r => r.id)));
+            }).catch(err => { console.error(err); showToast("Could not discard (nothing was deleted)", true); });
+        }
+        function trashRestoreOne(id) {
+            return new Promise((resolve, reject) => {
+                const g = db.transaction(TRASH_STORE, 'readonly').objectStore(TRASH_STORE).get(id);
+                g.onerror = () => reject(g.error);
+                g.onsuccess = () => {
+                    const rec = g.result; if (!rec) return resolve(null); const item = rec.item; let renamed = false, moved = false;
+                    const taken = t => vaultData.some(x => x.id !== item.id && String(x.title || '').toLowerCase() === t.toLowerCase());
+                    if (item.title && taken(item.title)) { const orig = item.title; let t = orig + ' (restored)', n = 2; while (taken(t)) t = orig + ' (restored ' + (n++) + ')'; item.title = t; renamed = true; }
+                    if (!customSections.some(s => s.id === item.sectionId)) { item.sectionId = customSections[0].id; moved = true; }
+                    const tx = db.transaction([STORE_NAME, TRASH_STORE], 'readwrite'); tx.objectStore(STORE_NAME).put(item); tx.objectStore(TRASH_STORE).delete(id);
+                    tx.oncomplete = () => {
+                        const boards = loadBoards(); let ch = false;
+                        (rec.boardIds || []).forEach(bid => { const b = boards.find(x => x.id === bid); if (b && !b.itemIds.includes(item.id)) { b.itemIds.push(item.id); ch = true; } });
+                        if (ch) saveBoards(boards); resolve({ title: item.title, renamed, moved });
+                    };
+                    tx.onerror = tx.onabort = () => reject(tx.error || new Error('restore failed'));
+                };
+            });
+        }
+        async function trashRestoreMany(ids) {
+            if (activeSecurityMode === 'fake') return showToast("Blocked in boring mode", true);
+            const done = []; try { for (const id of ids) { const r = await trashRestoreOne(id); if (r) done.push(r); } } catch (e) { console.error(e); showToast("Restore failed", true); }
+            if (!done.length) return; done.forEach(r => logActivity("Restored", r.title, "Brought back from Recycle Bin"));
+            if (done.length === 1) { const r = done[0]; showToast(r.renamed ? `Restored as "${escHtml(r.title)}" (that name was taken)` : (r.moved ? `Restored "${escHtml(r.title)}" into ${escHtml(customSections[0].name)}` : `Restored "${escHtml(r.title)}"`)); }
+            else showToast(`Restored ${done.length} items${done.some(r => r.renamed) ? ' (some were renamed: name taken)' : ''}`);
+            refreshData(); trashRenderList();
+        }
+        function trashPurgeExpired() {
+            if (!db) return; try { const tx = db.transaction(TRASH_STORE, 'readwrite'); tx.objectStore(TRASH_STORE).openCursor().onsuccess = e => { const c = e.target.result; if (!c) return; if (c.value.expiresAt < Date.now()) c.delete(); c.continue(); }; tx.oncomplete = () => trashRefreshCount(); } catch (e) { console.error(e); }
+        }
+        function trashRefreshCount() {
+            const el = document.getElementById('trash-count'); if (!el) return;
+            if (!db || activeSecurityMode !== 'real') { el.textContent = ''; return; }
+            db.transaction(TRASH_STORE, 'readonly').objectStore(TRASH_STORE).count().onsuccess = e => { el.textContent = '(' + e.target.result + ')'; };
+        }
+        function trashAgo(ms) { const m = Math.floor(ms / 60000); if (m < 1) return 'just now'; if (m < 60) return m + 'm ago'; const h = Math.floor(m / 60); if (h < 24) return h + 'h ago'; return Math.floor(h / 24) + 'd ago'; }
+        function closeTrashModal() { trashUrls.forEach(u => URL.revokeObjectURL(u)); trashUrls = []; const m = document.getElementById('trash-modal'); if (m) m.remove(); }
+        function openTrashModal() {
+            if (activeSecurityMode === 'fake') return showToast("Blocked in boring mode", true); if (activeSecurityMode !== 'real') return;
+            closeTrashModal(); const ov = document.createElement('div'); ov.id = 'trash-modal'; ov.className = 'fixed inset-0 z-[1200] flex items-center justify-center bg-black/60 backdrop-blur-xl p-4';
+            ov.onclick = e => { if (e.target === ov) closeTrashModal(); };
+            ov.innerHTML = '<div class="glass-card w-full max-w-md p-5 sm:p-6 relative max-h-[90vh] flex flex-col">'
+                + '<button onclick="closeTrashModal()" class="absolute z-10 top-4 right-4 w-8 h-8 flex items-center justify-center rounded-full bg-white/10 hover:bg-red-500 hover:text-white transition-all border border-white/20 text-white"><i class="fas fa-times text-xs"></i></button>'
+                + '<h3 class="text-xl font-black text-white mb-1 pr-10">Recycle Bin</h3><p class="text-[10px] sm:text-xs opacity-60 text-white mb-4">Discarded models stay here for ' + TRASH_DAYS + ' days, then vanish for good. The bin is not included in backups.</p>'
+                + '<div id="trash-list" class="overflow-y-auto custom-scrollbar space-y-3 flex-grow min-h-[60px]"></div>'
+                + '<button id="trash-empty-btn" onclick="trashEmpty()" class="mt-4 w-full py-3 bg-red-500/20 hover:bg-red-500 border border-red-500/30 text-red-200 hover:text-white rounded-xl text-[10px] font-black uppercase tracking-widest transition-colors">Empty bin</button></div>';
+            ov.addEventListener('click', e => {
+                const r = e.target.closest('[data-restore]'), p = e.target.closest('[data-purge]');
+                if (r) trashRestoreMany([Number(r.dataset.restore)]); else if (p) trashPurgeOne(Number(p.dataset.purge));
+            });
+            document.body.appendChild(ov); trashRenderList();
+        }
+        function trashRenderList() {
+            const list = document.getElementById('trash-list'); if (!list || activeSecurityMode !== 'real') return;
+            db.transaction(TRASH_STORE, 'readonly').objectStore(TRASH_STORE).getAll().onsuccess = e => {
+                const recs = (e.target.result || []).sort((a, b) => b.deletedAt - a.deletedAt); if (!document.getElementById('trash-list')) return;
+                trashUrls.forEach(u => URL.revokeObjectURL(u)); trashUrls = []; trashRefreshCount();
+                const eb = document.getElementById('trash-empty-btn'); if (eb) eb.style.display = recs.length ? '' : 'none';
+                if (!recs.length) { list.innerHTML = '<div class="text-center text-xs opacity-60 text-white py-8">Nothing here. Discarded models land here for ' + TRASH_DAYS + ' days.</div>'; return; }
+                list.innerHTML = recs.map(r => {
+                    let img = ''; try { const b = coverBlobOf(r.item); if (b) { const u = URL.createObjectURL(b); trashUrls.push(u); img = '<img src="' + u + '" class="w-full h-full object-cover" alt="">'; } } catch (er) {}
+                    const sec = customSections.find(s => s.id === r.item.sectionId), left = Math.max(0, Math.ceil((r.expiresAt - Date.now()) / 86400000));
+                    return '<div class="flex items-center gap-3 bg-white/5 border border-white/10 rounded-2xl p-3"><div class="trash-thumb w-14 h-14 rounded-xl overflow-hidden flex-shrink-0 bg-black/40 flex items-center justify-center">' + (img || '<i class="fas fa-image text-white/30"></i>') + '</div>'
+                        + '<div class="flex-grow min-w-0"><div class="font-black text-xs sm:text-sm text-white truncate">' + escHtml(r.item.title || 'Nameless Tease') + '</div><div class="text-[10px] opacity-60 text-white truncate">' + escHtml(sec ? sec.name : 'Unknown empire') + ' · deleted ' + trashAgo(Date.now() - r.deletedAt) + ' · ' + left + 'd left</div></div>'
+                        + '<div class="flex flex-col gap-1.5 flex-shrink-0"><button data-restore="' + r.id + '" class="px-3 py-1.5 bg-emerald-500/20 hover:bg-emerald-500 border border-emerald-500/30 text-emerald-200 hover:text-white rounded-lg text-[10px] font-black uppercase tracking-wider">Restore</button>'
+                        + '<button data-purge="' + r.id + '" class="px-3 py-1.5 bg-red-500/20 hover:bg-red-500 border border-red-500/30 text-red-200 hover:text-white rounded-lg text-[10px] font-black uppercase tracking-wider">Delete forever</button></div></div>';
+                }).join('');
+            };
+        }
+        function trashPurgeOne(id) {
+            if (activeSecurityMode === 'fake') return showToast("Blocked in boring mode", true);
+            if (!window.confirm("Delete this one forever? It cannot be recovered.")) return;
+            const tx = db.transaction(TRASH_STORE, 'readwrite'); tx.objectStore(TRASH_STORE).delete(id); tx.oncomplete = () => { showToast("Deleted forever"); trashRenderList(); };
+        }
+        function trashEmpty() {
+            if (activeSecurityMode === 'fake') return showToast("Blocked in boring mode", true);
+            if (!window.confirm("Empty the Recycle Bin? Everything in it is lost forever.")) return;
+            const tx = db.transaction(TRASH_STORE, 'readwrite'); tx.objectStore(TRASH_STORE).clear(); tx.oncomplete = () => { showToast("Recycle Bin emptied"); trashRenderList(); };
+        }
+        window.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('trash-modal')) { const fv = document.getElementById('full-viewer'); if (fv && !fv.classList.contains('hidden')) return; e.stopImmediatePropagation(); closeTrashModal(); } }, true);
+
+        // ===== QUICK ADD (Feature 2a) =====
+        let quickMode = (() => { try { return localStorage.getItem('v_max_quick_mode') === '1'; } catch (e) { return false; } })();
+        function setQuickMode(on) { quickMode = !!on; try { localStorage.setItem('v_max_quick_mode', on ? '1' : '0'); } catch (e) {} applyQuickMode(); }
+        function applyQuickMode() {
+            const quick = quickMode && !editId;
+            ['category-input', 'mentions-input-fancy', 'art-rarity', 'bio-input', 'links-container'].forEach(id => { const el = document.getElementById(id), box = el && el.parentElement; if (box) box.classList.toggle('qa-hidden', quick); });
+            const seg = document.getElementById('quick-seg'); if (seg) seg.style.display = editId ? 'none' : 'flex';
+            const on = 'bg-rose-500 text-white', off = 'text-white/60';
+            [['qm-full', !quick], ['qm-quick', quick]].forEach(([id, active]) => { const b = document.getElementById(id); if (b) { b.className = 'flex-1 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-colors ' + (active ? on : off); } });
+            const sa = document.getElementById('save-another-btn'); if (sa) sa.style.display = quick ? 'block' : 'none';
+        }
+        function saveAndAddAnother() { window._saveAndAddAnother = true; window._saveBtnId = 'save-another-btn'; saveEntry(); }
+        function resetNewEntryForm() {
+            document.getElementById('title-input').value = ""; document.getElementById('category-input').value = ""; document.getElementById('bio-input').value = ""; document.getElementById('art-rarity').value = ""; document.getElementById('mentions-input-fancy').value = "";
+            currentMentionsArray = []; renderMentionPills(); document.getElementById('section-input').value = activeSectionId; document.getElementById('links-container').innerHTML = ''; addLinkField();
+            currentBlobs = []; draftPreviewIndex = 0; currentImgPosition = {x:50,y:50}; currentImgScale = 1; renderPreview();
+            ['image-input', 'add-more-input'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+            setStatusValue('');
+        }
+
+        // ===== NEEDS DETAILS (Feature 2b) =====
+        // Derived live from the item, never stored: the badge vanishes the moment the model is complete.
+        let needsDetailsOnly = false;
+        function missingDetails(item) {
+            const m = [];
+            if (!((item.gallery && item.gallery.length) || item.img)) m.push('pic');
+            if (!String(item.bioLink || '').trim()) m.push('bio');
+            if (!(item.urls || []).some(u => String(typeof u === 'string' ? u : (u && u.url) || '').trim())) m.push('links');
+            if (!(item.categories || []).some(c => { const t = String(c).trim().toLowerCase(); return t && t !== 'unsorted'; })) m.push('kinks');
+            return m;
+        }
+        const MISSING_LABEL = { pic: 'Pic', bio: 'Bio', links: 'Links', kinks: 'Kinks' };
+        const missingText = arr => arr.map(k => MISSING_LABEL[k]).join(', ');
+        function needsBadgeHTML(item) {
+            const m = missingDetails(item); if (!m.length) return '';
+            return `<span class="ml-1.5 inline-flex items-center gap-1 text-[8px] font-black uppercase tracking-wider text-amber-300 bg-amber-500/15 border border-amber-400/30 px-2 py-1 rounded-md" title="Needs: ${missingText(m)}"><i class="fas fa-circle-exclamation"></i><span class="nd-full">Needs: ${missingText(m)}</span><span class="nd-count">${m.length}</span></span>`;
+        }
+        function needsViewerHTML(item) {
+            const m = missingDetails(item); if (!m.length) return '';
+            return `<div class="mt-2 text-[11px] sm:text-xs font-bold text-amber-300 drop-shadow-md"><i class="fas fa-circle-exclamation mr-1.5"></i>Missing: ${missingText(m)}</div>`;
+        }
+        function updateNeedsChip(n) {
+            const c = document.getElementById('needs-chip'); if (!c) return;
+            const show = activeSecurityMode === 'real' && (n > 0 || needsDetailsOnly);
+            c.classList.toggle('hidden', !show); c.classList.toggle('flex', show);
+            c.classList.toggle('!bg-amber-500', needsDetailsOnly); c.classList.toggle('!text-black', needsDetailsOnly);
+            const t = document.getElementById('needs-chip-text'); if (t) t.textContent = `Needs details (${n})`;
+        }
+        function toggleNeedsDetails() { needsDetailsOnly = !needsDetailsOnly; render(true); }
+        function injectNeedsTile() {
+            const host = document.getElementById('category-stats'); if (!host) return;
+            const old = document.getElementById('needs-tile'); if (old) old.remove();
+            if (activeSecurityMode !== 'real') return;
+            const sec = customSections.find(s => s.id === activeSectionId), n = vaultData.filter(i => i.sectionId === activeSectionId && missingDetails(i).length).length; if (!n) return;
+            const b = document.createElement('button'); b.id = 'needs-tile'; b.type = 'button';
+            b.className = 'w-full mb-4 flex items-center justify-between gap-3 bg-amber-500/15 text-amber-300 border border-amber-400/30 px-5 py-4 rounded-[24px] font-black text-xs sm:text-sm uppercase tracking-widest active:scale-95 transition-transform';
+            b.innerHTML = '<span><i class="fas fa-circle-exclamation mr-2"></i>Needs details' + (sec ? ' · ' + escHtml(sec.name) : '') + '</span><span class="text-xl">' + n + '</span>';
+            b.onclick = () => { needsDetailsOnly = true; nav('vault', null); };
+            host.prepend(b);
+        }
+
+        // ===== STATUS / QUEUE (Feature 4) =====
+        // item.status is '' (none, also when missing), 'wishlist', 'progress' or 'done'. Optional data: it never counts for "Needs details".
+        const STATUS_META = {
+            wishlist: { label: 'Wishlist', icon: 'fa-bookmark', cls: 'st-wishlist' },
+            progress: { label: 'In progress', icon: 'fa-hourglass-half', cls: 'st-progress' },
+            done: { label: 'Done', icon: 'fa-circle-check', cls: 'st-done' }
+        };
+        let activeStatusFilter = '';
+        function normStatus(v) { return Object.prototype.hasOwnProperty.call(STATUS_META, v) ? v : ''; }
+        function statusChipHTML(item) { const m = STATUS_META[normStatus(item && item.status)]; return m ? `<span class="st-chip ${m.cls} ml-1.5" title="${m.label}"><i class="fas ${m.icon}"></i>${m.label}</span>` : ''; }
+        // add / edit modal
+        function setStatusValue(v) {
+            const h = document.getElementById('status-input'); if (h) h.value = normStatus(v);
+            const cur = h ? h.value : '';
+            document.querySelectorAll('#status-seg .st-seg-btn').forEach(b => b.classList.toggle('on', (b.dataset.status || '') === cur));
+        }
+        function setStatusInput(v) { setStatusValue(v); trackDraftChanges(); }
+        // filter chips above the grid (only shown when something in the current scope has a status)
+        function updateStatusFilterRow(scope) {
+            const row = document.getElementById('status-filter-row'); if (!row) return;
+            const c = { wishlist: 0, progress: 0, done: 0 };
+            if (activeSecurityMode === 'real') scope.forEach(i => { if (c[i.status] !== undefined) c[i.status]++; });
+            if (activeStatusFilter && !c[activeStatusFilter]) activeStatusFilter = '';
+            if (!(c.wishlist + c.progress + c.done)) { row.style.display = 'none'; row.innerHTML = ''; return; }
+            row.style.display = 'flex';
+            row.innerHTML = '<button type="button" onclick="setStatusFilter(\'\')" class="st-filter-btn' + (!activeStatusFilter ? ' on' : '') + '">All</button>' +
+                ['wishlist', 'progress', 'done'].map(k => '<button type="button" onclick="setStatusFilter(\'' + k + '\')" class="st-filter-btn' + (activeStatusFilter === k ? ' on' : '') + '"><i class="fas ' + STATUS_META[k].icon + '"></i> ' + STATUS_META[k].label + ' <span>' + c[k] + '</span></button>').join('');
+        }
+        function setStatusFilter(v) { activeStatusFilter = (v && activeStatusFilter === v) ? '' : (v || ''); render(true); }
+        // viewer: tap a status to change it straight away (same pattern as the favorite heart)
+        function statusViewerHTML(item) {
+            if (activeSecurityMode !== 'real') return '';
+            const cur = normStatus(item.status);
+            return '<div id="viewer-status-row" class="st-view-row" data-id="' + Number(item.id) + '"><button type="button" class="st-view-btn' + (!cur ? ' on' : '') + '" data-status="" onclick="setItemStatus(' + Number(item.id) + ', \'\')">No status</button>' +
+                ['wishlist', 'progress', 'done'].map(k => '<button type="button" class="st-view-btn' + (cur === k ? ' on' : '') + '" data-status="' + k + '" onclick="setItemStatus(' + Number(item.id) + ', \'' + k + '\')"><i class="fas ' + STATUS_META[k].icon + ' mr-1"></i>' + STATUS_META[k].label + '</button>').join('') + '</div>';
+        }
+        function setItemStatus(id, v) {
+            if (activeSecurityMode === 'fake') return showToast("Blocked in boring mode", true);
+            const it = vaultData.find(x => x.id === id); if (!it) return; v = normStatus(v); if (normStatus(it.status) === v) return;
+            if (v) it.status = v; else delete it.status;
+            const tx = db.transaction(STORE_NAME, "readwrite"); tx.objectStore(STORE_NAME).put(it);
+            tx.oncomplete = () => {
+                const row = document.getElementById('viewer-status-row'); if (row && Number(row.dataset.id) === id) row.outerHTML = statusViewerHTML(it);
+                render(); try { updateStats(); } catch (e) {}
+                showToast(v ? 'Marked ' + STATUS_META[v].label : 'Status cleared');
+            };
+            tx.onerror = () => showToast("Could not change the status", true);
+        }
+        // stats page: a small "Queue" block with a count per status; tap one to jump to those models
+        function injectStatusStats() {
+            const host = document.getElementById('category-stats'); if (!host) return;
+            const old = document.getElementById('status-stats'); if (old) old.remove();
+            if (activeSecurityMode !== 'real') return;
+            const c = { wishlist: 0, progress: 0, done: 0 }; vaultData.forEach(i => { if (c[i.status] !== undefined) c[i.status]++; });
+            if (!(c.wishlist + c.progress + c.done)) return;
+            const box = document.createElement('div'); box.id = 'status-stats'; box.className = 'mb-6';
+            box.innerHTML = '<h4 class="text-xs uppercase opacity-70 mb-3 border-b border-white/20 pb-2 text-white">Queue</h4><div class="flex flex-wrap gap-2">' +
+                ['wishlist', 'progress', 'done'].map(k => '<button type="button" onclick="showStatusFromStats(\'' + k + '\')" class="st-chip ' + STATUS_META[k].cls + '" style="font-size:11px;padding:8px 12px;cursor:pointer"><i class="fas ' + STATUS_META[k].icon + '"></i> ' + STATUS_META[k].label + ' <b>' + c[k] + '</b></button>').join('') + '</div>';
+            const grid = host.querySelector('.grid'); if (grid) grid.insertAdjacentElement('afterend', box); else host.appendChild(box);
+        }
+        function showStatusFromStats(k) { activeStatusFilter = normStatus(k); if (!isGlobalSearch) toggleGlobalSearch(); nav('vault', null); render(true); }
+
+        // ===== ADVANCED SEARCH (Feature 3) =====
+        // Plain searches keep the old behaviour. A query becomes "advanced" only if it has a known key:value operator, a "quoted phrase" or a leading - .
+        const SEARCH_KEYS = ['tag', 'kink', 'fav', 'pinned', 'has', 'no', 'needs', 'section', 'links', 'pics', 'site', 'added', 'updated', 'after', 'before', 'status'];
+        const SEARCH_KEY_RE = new RegExp('(^|\\s)-?(' + SEARCH_KEYS.join('|') + '):', 'i');
+        const SEARCH_FIELD_ALIAS = { link: 'links', links: 'links', bio: 'bio', pic: 'pic', pics: 'pic', kink: 'kinks', kinks: 'kinks', tags: 'kinks', mentions: 'mentions' };
+        function isAdvancedQuery(q) { return /(^|\s)-\S/.test(q) || q.indexOf('"') !== -1 || SEARCH_KEY_RE.test(q); }
+        function linkCountOf(item) { return (item.urls || []).filter(u => String(typeof u === 'string' ? u : (u && u.url) || '').trim()).length; }
+        function picCountOf(item) { const g = item.gallery || [], n = g.filter(b => !(typeof isVideoBlob === 'function' && isVideoBlob(b))).length; return n || (item.img ? 1 : 0); }
+        function hostOf(u) { try { return new URL(/^[a-z]+:\/\//i.test(u) ? u : 'https://' + u).hostname.toLowerCase(); } catch (e) { return ''; } }
+        function searchHasField(item, f) {
+            if (f === 'links') return linkCountOf(item) > 0;
+            if (f === 'bio') return !!String(item.bioLink || '').trim();
+            if (f === 'pic') return !!((item.gallery && item.gallery.length) || item.img);
+            if (f === 'kinks') return !missingDetails(item).includes('kinks');
+            if (f === 'mentions') return !!(item.mentions && item.mentions.length);
+            return false;
+        }
+        function buildSearchOp(key, val, neg) {
+            const op = { key: key === 'kink' ? 'tag' : key, neg, valid: true, value: String(val) };
+            const v = op.value.trim().toLowerCase().replace(/^#/, ''), YES = ['yes', 'y', 'true', '1', 'on'], NO = ['no', 'n', 'false', '0', 'off'];
+            const cmpNum = () => { const m = /^(>=|<=|>|<|=)?\s*(\d+)$/.exec(v); if (!m) { op.valid = false; return; } op.cmp = m[1] || '='; op.num = parseInt(m[2], 10); };
+            const ago = () => { const m = /^(\d+)([dwmy])$/.exec(v); if (!m) { op.valid = false; return; } op.cutoff = Date.now() - parseInt(m[1], 10) * { d: 1, w: 7, m: 30, y: 365 }[m[2]] * 86400000; };
+            const day = plus => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v); if (!m) { op.valid = false; return; } const y = +m[1], mo = +m[2], d = +m[3], dt = new Date(y, mo - 1, d); if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) { op.valid = false; return; } op.ts = new Date(y, mo - 1, d + plus).getTime() - (plus ? 1 : 0); };
+            switch (op.key) {
+                case 'tag': op.text = v; op.valid = !!v; break;
+                case 'fav': case 'pinned': if (YES.includes(v)) op.bool = true; else if (NO.includes(v)) op.bool = false; else op.valid = false; break;
+                case 'has': case 'no': op.field = SEARCH_FIELD_ALIAS[v]; op.want = op.key === 'has'; op.valid = !!op.field; break;
+                case 'needs': op.field = v === 'details' ? 'details' : SEARCH_FIELD_ALIAS[v]; op.valid = !!op.field; break;
+                case 'section': op.text = v; op.valid = !!v; op.secIds = new Set(customSections.filter(s => String(s.name || '').toLowerCase().includes(v)).map(s => s.id)); break;
+                case 'links': case 'pics': cmpNum(); break;
+                case 'site': op.text = v.replace(/^[a-z]+:\/\//, '').replace(/^www\./, ''); op.valid = !!op.text; break;
+                case 'added': case 'updated': ago(); break;
+                case 'after': day(0); break;
+                case 'before': day(1); break;
+                case 'status': { const map = { none: '', wishlist: 'wishlist', progress: 'progress', 'in-progress': 'progress', inprogress: 'progress', wip: 'progress', done: 'done' }; if (v in map) op.status = map[v]; else op.valid = false; break; }
+            }
+            return op;
+        }
+        function parseSearchQuery(raw) {
+            const out = { terms: [], ops: [], tokens: [], forceGlobal: false, advanced: false }, s = String(raw || '');
+            if (!s.trim()) return out; out.advanced = isAdvancedQuery(s.toLowerCase());
+            const re = /(-?)(?:([A-Za-z]+):)?(?:"([^"]*)"|([^\s"]+))/g; let m;
+            while ((m = re.exec(s)) !== null) {
+                const neg = m[1] === '-', k = m[2] ? m[2].toLowerCase() : '', val = m[3] !== undefined ? m[3] : m[4];
+                if (k && SEARCH_KEYS.includes(k)) {
+                    const op = buildSearchOp(k, val, neg); op.raw = m[0]; out.ops.push(op); out.tokens.push({ raw: m[0], op });
+                    if (op.valid && op.key === 'section' && !neg) out.forceGlobal = true;
+                } else {
+                    const text = ((k ? k + ':' : '') + val).toLowerCase().replace(/#/g, ''); if (!text) continue;
+                    const t = { neg, text, raw: m[0] }; out.terms.push(t); out.tokens.push({ raw: m[0], term: t });
+                }
+            }
+            return out;
+        }
+        function searchOpMatches(op, item) {
+            switch (op.key) {
+                case 'tag': return (item.categories || []).some(t => String(t).toLowerCase().includes(op.text));
+                case 'fav': return !!item.isFavorite === op.bool;
+                case 'pinned': return !!item.isPinned === op.bool;
+                case 'has': case 'no': return searchHasField(item, op.field) === op.want;
+                case 'needs': { const m = missingDetails(item); return op.field === 'details' ? m.length > 0 : m.includes(op.field); }
+                case 'section': return op.secIds.has(item.sectionId);
+                case 'links': case 'pics': { const n = op.key === 'links' ? linkCountOf(item) : picCountOf(item); return op.cmp === '>' ? n > op.num : op.cmp === '>=' ? n >= op.num : op.cmp === '<' ? n < op.num : op.cmp === '<=' ? n <= op.num : n === op.num; }
+                case 'site': return [item.bioLink].concat((item.urls || []).map(u => typeof u === 'string' ? u : u && u.url)).some(u => u && hostOf(String(u).trim()).includes(op.text));
+                case 'added': return (item.timestamp || item.id) >= op.cutoff;
+                case 'updated': return (item.updatedAt || item.timestamp || item.id) >= op.cutoff;
+                case 'after': return (item.timestamp || item.id) >= op.ts;
+                case 'before': return (item.timestamp || item.id) <= op.ts;
+                case 'status': return String(item.status || '') === op.status;
+            }
+            return true;
+        }
+        function matchesQuery(item, parsed) {
+            for (const t of parsed.terms) {
+                const hit = String(item.title || '').toLowerCase().includes(t.text) || String(item.content || '').toLowerCase().includes(t.text) || (item.categories || []).some(c => String(c).toLowerCase().includes(t.text));
+                if (hit === t.neg) return false;
+            }
+            for (const op of parsed.ops) { if (!op.valid) continue; let r = true; try { r = searchOpMatches(op, item); } catch (e) { r = true; } if (r === op.neg) return false; }
+            return true;
+        }
+        // removable chips under the search bar (operators and negated words only)
+        function ensureSearchChipsBox(id, anchorEl) {
+            let box = document.getElementById(id); if (box) return box; if (!anchorEl) return null;
+            box = document.createElement('div'); box.id = id; box.style.cssText = 'display:none;flex-wrap:wrap;gap:6px;margin:-12px 0 16px'; anchorEl.insertAdjacentElement('afterend', box);
+            box.addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) removeSearchToken(Number(b.dataset.rm)); }); return box;
+        }
+        function renderSearchChips(parsed) {
+            const toks = parsed ? parsed.tokens : []; window._searchTokens = toks.map(t => t.raw);
+            const html = toks.map((t, i) => {
+                if (!(t.op || (t.term && t.term.neg))) return '';
+                const bad = t.op && !t.op.valid, col = bad ? 'background:rgba(239,68,68,.18);border-color:rgba(239,68,68,.55);color:#fca5a5' : 'background:rgba(244,63,94,.16);border-color:rgba(244,63,94,.4);color:#fecdd3';
+                return '<span title="' + (bad ? 'Not understood, ignored' : 'Active filter') + '" style="display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border-radius:99px;border:1px solid;font-size:11px;font-weight:800;' + col + '">' + escHtml(t.raw) + '<button type="button" data-rm="' + i + '" aria-label="Remove" style="width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;font-size:10px;line-height:1;border:0;cursor:pointer">&times;</button></span>';
+            }).join('');
+            const d = document.getElementById('global-search-btn-desk'), m = document.getElementById('global-search-btn-mob');
+            [['search-chips-desk', d && d.parentElement], ['search-chips-mob', m && m.parentElement]].forEach(([id, a]) => { const box = ensureSearchChipsBox(id, a); if (box) { box.innerHTML = html; box.style.display = html ? 'flex' : 'none'; } });
+        }
+        function removeSearchToken(i) { const t = window._searchTokens || []; syncSearch(t.filter((_, k) => k !== i).join(' ')); render(); }
+        // cheat sheet
+        const SEARCH_EXAMPLES = [['fav:yes has:links', 'Favourites that have links'], ['links:>3 -tag:unsorted', 'More than 3 links, but not Unsorted'], ['needs:details section:"Empire A"', 'Unfinished models in one empire'], ['site:reddit.com added:30d', 'Reddit links, added in the last 30 days'], ['-needs:details', 'Only finished models'], ['"exact phrase" tag:blonde', 'Phrase and tag together'], ['pics:>=5 updated:2w', '5+ pictures, edited in the last 2 weeks'], ['after:2026-01-01 before:2026-06-30', 'Added between two dates'], ['no:bio pinned:yes', 'Pinned models without a bio link'], ['status:wishlist', 'By status (works once Status is added)']];
+        const SEARCH_OPS_HELP = 'tag: kink: · fav: pinned: (yes/no) · has: no: (links bio pic kinks mentions) · needs: (details pic bio links kinks) · section: · links: pics: (&gt; &gt;= &lt; &lt;= =) · site: · added: updated: (7d 2w 3m) · after: before: (YYYY-MM-DD) · status: · "phrase" · -negate';
+        function closeSearchHelp() { const el = document.getElementById('search-help'); if (el) el.remove(); }
+        function toggleSearchHelp(ev) {
+            if (ev) ev.preventDefault(); if (document.getElementById('search-help')) return closeSearchHelp();
+            const ov = document.createElement('div'); ov.id = 'search-help'; ov.className = 'fixed inset-0 z-[1150] flex items-center justify-center bg-black/60 backdrop-blur-xl p-4';
+            ov.innerHTML = '<div class="glass-card w-full max-w-md p-5 sm:p-6 relative max-h-[88vh] overflow-y-auto custom-scrollbar"><button type="button" data-close="1" class="absolute top-4 right-4 w-8 h-8 flex items-center justify-center rounded-full bg-white/10 hover:bg-red-500 text-white"><i class="fas fa-times text-xs"></i></button>'
+                + '<h3 class="text-lg font-black text-white mb-1 pr-10">Search tricks</h3><p class="text-[10px] sm:text-xs opacity-60 text-white mb-4">Tap an example to add it to the search bar. Words still work like before.</p>'
+                + '<div class="space-y-2">' + SEARCH_EXAMPLES.map(e => '<button type="button" data-ex="' + escHtml(e[0]) + '" class="w-full text-left bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl px-3 py-2.5"><div class="text-xs font-black text-rose-200 break-all">' + escHtml(e[0]) + '</div><div class="text-[10px] opacity-60 text-white mt-0.5">' + escHtml(e[1]) + '</div></button>').join('') + '</div>'
+                + '<div class="mt-4 text-[10px] leading-relaxed opacity-60 text-white">' + SEARCH_OPS_HELP + '</div></div>';
+            ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('[data-close]')) return closeSearchHelp(); const x = e.target.closest('[data-ex]'); if (x) applySearchExample(x.dataset.ex); });
+            document.body.appendChild(ov);
+        }
+        function applySearchExample(text) {
+            const dk = document.getElementById('search-input-desk'), mb = document.getElementById('search-input-mob'), cur = (dk.value || mb.value || '').trim();
+            syncSearch(cur ? cur + ' ' + text : text); closeSearchHelp(); const vis = dk.offsetParent !== null ? dk : mb; try { vis.focus(); } catch (e) {} render();
+        }
+        window.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('search-help')) { e.stopImmediatePropagation(); closeSearchHelp(); } }, true);
     </script>
 </body>
 </html>
