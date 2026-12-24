@@ -2010,7 +2010,7 @@ function plant(geo,kind,list){const g=geo.clone(),m=new THREE.InstancedMesh(g,fl
  g.setAttribute('tint',new THREE.InstancedBufferAttribute(new Float32Array(tint),3));
  g.setAttribute('sd',new THREE.InstancedBufferAttribute(new Float32Array(sd),1));
  m.frustumCulled=false;scene.add(m)}
-const small=Math.min(innerWidth,innerHeight)<600, Q=small?.65:1;
+const small=Math.min(innerWidth,innerHeight)<600, Q=small?.52:1;
 const pathX=z=>Math.sin(z*.16)*1.3;
 const MIX=['rose','peony','cosmos','rose','cosmos','marigold','lily','peony','lavender'];
 const near={},far={};KINDS.forEach(k=>{near[k]=[];far[k]=[]});
@@ -2288,6 +2288,12 @@ for(let i=0;i<90;i++){const u=(i*.618)%1,y=.63-u*.72,z=-.06-u*.1,s=i%5?1:-1,l=.1
  loft(neck,[[0,y,z,.008,.006],[x*.8,y-l*.3,z-.08,.009,.004],[x*1.3,y-l,z-.1,.006,.003],[x,y-l*1.4,z-.19,.001,.001]],MANE[i%4],12,5)}
 for(let i=0;i<70;i++){const x=Math.sin(i*2.4)*.16*((i*.55)%1+.3),l=.6+.6*((i*.618)%1);
  loft(rig,[[x*.15,.97,-.6,.008,.008],[x*.6,.96,-.83,.01,.006],[x,.66-l*.2,-.72-l*.3,.008,.004],[x*1.5,.55-l*.42,-.62-l*.45,.005,.003],[x*1.3,.5-l*.45,-.8-l*.45,.001,.001]],MANE[(i+1)%4],16,5)}
+/* unicorn er shoto tukro ke jora dewa: phone e onek kom chap */
+const fuse=group=>{const by=new Map();group.children.filter(c=>c.isMesh&&!c.material.transparent).forEach(c=>{if(!by.has(c.material))by.set(c.material,[]);by.get(c.material).push(c)});
+ by.forEach((list,mat)=>{if(list.length<2)return;const P=[],N=[];list.forEach(c=>{c.updateMatrix();const g=c.geometry.index?c.geometry.toNonIndexed():c.geometry.clone();g.applyMatrix4(c.matrix);
+   P.push(...g.attributes.position.array);N.push(...g.attributes.normal.array);group.remove(c);g.dispose()});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));group.add(new THREE.Mesh(g,mat))})};
+[rig,neck,skull,horn,...legs4,...wings].forEach(fuse);
 /* jadu r jhiki-miki ar payer niche alo */
 const SP={a:{value:0},px:FU.px};
 const stars=points(150,glow(`uniform float px;attribute float sd;void main(){vec4 m=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*m;gl_PointSize=px*(30.+sd*90.)/-m.z;}`,
@@ -2382,7 +2388,7 @@ function frame(t,now){
 let prev=0,sum=0,cnt=0;
 function loop(ms){const now=ms/1000;
  if(prev){sum+=Math.min(ms-prev,200);cnt++}prev=ms;
- if(cnt===40){const r=renderer.getPixelRatio();if(sum/cnt>38&&r>.9){renderer.setPixelRatio(Math.max(.9,r-.25));W=0;resize()}sum=cnt=0}
+ if(cnt===40){const r=renderer.getPixelRatio();if(sum/cnt>42&&r>1.15){renderer.setPixelRatio(Math.max(1.15,r-.2));W=0;resize()}sum=cnt=0}
  if(t0<0)t0=now;clockT=Math.min(now-t0,600);
  if(!down&&clockT<30){dragX*=.95;dragY*=.95}
  frame(clockT,now);
@@ -2435,7 +2441,8 @@ window.baganTune=(()=>{
   baganTune.unlock();
   if(bagan)bagan.start();else load();
   const voice=document.getElementById('customSongAudio');
-  if(bgmWanted&&voice.paused){pausedBgm=true;fadeBgm(0,1200,()=>bgm.pause());baganTune.play()}};
+  /* bagan eo page er bg music-i cholbe */
+  if(!voice.paused&&typeof stopCassetteSong==='function')stopCassetteSong();};
  function close(){if(!live)return;live=false;
   box.classList.remove('live');document.body.style.overflow='';
   if(bagan)bagan.stop();baganTune.stop();
